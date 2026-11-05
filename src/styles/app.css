@@ -1,0 +1,108 @@
+﻿:root {
+  --purple-dark: #4c168c;
+  --purple: #7535c5;
+  --lavender: #ab69f5;
+  --turquoise: #63d8d3;
+  --secondary: #eee5fb;
+  --text: #30283d;
+  --background: #f8f6fd;
+  --white: #fff;
+  --font: 'Nunito', 'Segoe UI', Arial, sans-serif;
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 48px;
+  --radius: 999px;
+  --radius-round: 50%;
+  --shadow: 0 6px 18px rgb(76 22 140 / 12%);
+  --fade-duration: 500ms;
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--background);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 280px; }
+button { font: inherit; cursor: pointer; }
+h1, p { margin: 0; }
+button:focus-visible, [role='button']:focus-visible { outline: 3px solid var(--purple); outline-offset: -5px; }
+.screen {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: max(var(--space-4), env(safe-area-inset-top)) var(--space-3) max(var(--space-4), env(safe-area-inset-bottom));
+  text-align: center;
+  background: radial-gradient(ellipse at 0 0, var(--secondary), transparent 55%), radial-gradient(ellipse at 100% 100%, #eee5fb99, transparent 50%), var(--background);
+}
+.wordmark { font-size: clamp(42px, 10vw, 58px); font-weight: 900; letter-spacing: -.035em; line-height: 1.2; color: var(--purple-dark); }
+.logo-image { display: block; width: auto; height: auto; max-width: 100%; max-height: 130px; object-fit: contain; margin: auto; }
+.intro { cursor: pointer; touch-action: pan-y; }
+.intro-content { width: 100%; max-width: 440px; animation: fade-in var(--fade-duration) ease both; }
+.intro-content.is-leaving { animation: fade-out var(--fade-duration) ease both; }
+.intro-logo, .menu-logo { font-size: inherit; }
+.intro-logo .logo-image { width: auto; max-width: min(100%, 350px); max-height: 65svh; }
+.eyebrow { font-size: 13px; font-weight: 800; letter-spacing: .1em; line-height: 1.7; color: var(--purple); }
+.credits-title { font-size: clamp(28px, 7vw, 40px); font-weight: 900; line-height: 1.15; color: var(--purple-dark); }
+.accent-rays { display: flex; align-items: center; justify-content: center; gap: 7px; height: 35px; margin-bottom: var(--space-2); }
+.accent-rays i { width: 8px; height: 23px; border-radius: var(--radius); background: var(--turquoise); }
+.accent-rays i:first-child { transform: rotate(-36deg) translateY(6px); }
+.accent-rays i:last-child { transform: rotate(36deg) translateY(6px); }
+.credits-list { list-style: none; margin: var(--space-3) 0; padding: 0; display: grid; gap: 10px; text-align: left; }
+.credits-list li { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border: 2px solid var(--white); border-radius: var(--radius); background: var(--secondary); }
+.credit-symbol { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: var(--radius-round); background: #ffffff99; color: var(--purple-dark); }
+.credit-symbol svg { width: 32px; height: 32px; }
+.credits-list strong { display: block; font-size: clamp(16px, 4.5vw, 20px); font-weight: 900; color: var(--purple-dark); line-height: 1.25; }
+.credit-role { display: block; font-size: 15px; line-height: 1.5; }
+.team-image { display: block; width: 100%; height: auto; margin: var(--space-3) auto 0; }
+.menu-content, .access-content { width: 100%; max-width: 380px; }
+.menu-content { display: grid; justify-items: center; gap: var(--space-3); }
+.menu-logo { width: 100%; }
+.menu-wordmark { display: block; width: min(100%, 320px); height: auto; margin: auto; animation: wordmark-float 4s ease-in-out infinite; }
+.numo-frame { width: min(100%, clamp(180px, 52vw, 210px)); padding: 6px 4px; }
+.numo-artwork { width: 100%; }
+.numo-artwork--breathing { animation: numo-breathe 3.6s ease-in-out infinite; }
+.numo-image { display: block; width: 100%; height: auto; object-fit: contain; }
+.menu-actions { display: grid; gap: var(--space-2); }
+.menu-content .menu-actions { width: 100%; }
+.menu-actions .button { transition: transform 180ms ease, filter 180ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .menu-actions .button:hover { transform: translateY(-2px); }
+}
+.menu-actions .button:active { transform: scale(.98); }
+.menu-actions .button:focus-visible { outline: 3px solid var(--purple); outline-offset: 4px; }
+.button { width: 100%; min-height: 58px; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius); font-weight: 900; font-size: 18px; box-shadow: var(--shadow); transition: filter 150ms ease; }
+.button:hover { filter: brightness(.96); }
+.button:active { filter: brightness(.9); }
+.button--primary { background: linear-gradient(110deg, var(--purple), var(--purple-dark)); color: var(--white); }
+.button--easy { background: var(--secondary); color: var(--purple-dark); }
+.access-copy { margin: var(--space-5) 0; }
+.access-copy h1 { font-size: clamp(28px, 7vw, 36px); font-weight: 900; color: var(--purple-dark); margin: var(--space-2) 0; line-height: 1.2; }
+.access-copy p { font-size: 18px; line-height: 1.7; }
+.screen-enter { animation: fade-in var(--fade-duration) ease both; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes wordmark-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes numo-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.02); }
+}
+@media (max-width: 340px) {
+  .screen { padding-inline: var(--space-2); }
+  .credits-list li { padding-inline: 10px; gap: 8px; }
+  .credit-symbol { flex-basis: 36px; height: 36px; }
+}
+@media (max-height: 600px) {
+  .screen { padding-block: var(--space-3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .intro-content { visibility: hidden; }
+  .menu-actions .button:hover, .menu-actions .button:active { transform: none; }
+}

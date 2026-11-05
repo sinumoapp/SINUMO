@@ -1,0 +1,36 @@
+.sinumo-date-picker { display: grid; gap: 12px; min-width: 0; width: 100%; }
+.sinumo-date-field { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 56px; padding: 12px; border: 1px solid #cbb5e3; border-radius: 16px; background: var(--background); color: var(--purple-dark); text-align: left; font-size: 17px; line-height: 1.5; }
+.sinumo-date-field > svg { width: 24px; height: 24px; flex: 0 0 24px; }
+.sinumo-date-field > span:first-of-type { flex: 1; }
+.sinumo-date-field[aria-invalid='true'] { border-color: #a12d46; }
+.sinumo-calendar-panel { padding: 12px 8px; border: 1px solid var(--secondary); border-radius: 20px; background: var(--white); min-width: 0; }
+.sinumo-calendar-hint { font-size: 14px; line-height: 1.5; margin: 0 4px 12px; }
+.sinumo-calendar.rdp-root { --rdp-accent-color: var(--purple); --rdp-accent-background-color: var(--secondary); --rdp-today-color: var(--purple-dark); --rdp-nav_button-width: 44px; --rdp-nav_button-height: 44px; width: 100%; color: var(--purple-dark); font-family: var(--font); }
+.sinumo-calendar .rdp-months, .sinumo-calendar .rdp-month { width: 100%; max-width: none; }
+.sinumo-calendar .rdp-month_grid { width: 100%; table-layout: fixed; }
+.sinumo-calendar .rdp-month_caption { height: auto; min-height: 48px; }
+.sinumo-calendar .rdp-dropdowns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(75px, .8fr); width: 100%; gap: 8px; }
+.sinumo-calendar .rdp-dropdown_root { min-height: 48px; min-width: 0; padding: 8px; border-radius: 12px; background: var(--background); font-size: 17px; }
+.sinumo-calendar .rdp-caption_label { font-size: 17px; }
+.sinumo-calendar select.rdp-dropdown { min-height: 0; height: 100%; padding: 0; border: 0; }
+.sinumo-calendar .rdp-nav { position: static; width: 100%; justify-content: space-between; margin: 8px 0; }
+.sinumo-calendar .rdp-button_next, .sinumo-calendar .rdp-button_previous { border-radius: 50%; background: var(--secondary); }
+.sinumo-calendar .rdp-weekday { font-size: 14px; font-weight: 800; opacity: 1; }
+.sinumo-calendar .rdp-day { width: 14.2857%; height: 46px; padding: 0; }
+.sinumo-calendar .rdp-day_button { position: relative; isolation: isolate; width: 100%; height: 46px; border: 0; border-radius: 12px; font-size: 17px; font-weight: 700; }
+.sinumo-calendar .rdp-day_button::before { content: ''; position: absolute; z-index: -1; width: min(38px, 95%); aspect-ratio: 1; border: 2px solid transparent; border-radius: 50%; }
+.sinumo-calendar .rdp-today .rdp-day_button::before { border-color: var(--turquoise); }
+.sinumo-calendar .rdp-selected .rdp-day_button { color: var(--white); }
+.sinumo-calendar .rdp-selected .rdp-day_button::before { background: var(--purple); }
+.sinumo-calendar .rdp-footer { padding: 12px 4px; font-size: 14px; line-height: 1.5; }
+.sinumo-calendar .rdp-disabled { opacity: .4; }
+.sinumo-calendar .rdp-dropdown:focus-visible ~ .rdp-caption_label { outline: 3px solid var(--purple); outline-offset: 2px; border-radius: 8px; }
+.sinumo-date-action { min-height: 44px; padding: 8px 12px; border: 0; border-radius: var(--radius); background: var(--secondary); color: var(--purple-dark); font-weight: 800; font-size: 16px; }
+.sinumo-date-clear { justify-self: start; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+.support-message { display: grid; grid-template-columns: 22px minmax(0, 1fr) 36px; gap: 10px; align-items: start; padding: 16px 12px; border-radius: 20px; background: #e8f6ed; color: var(--text); animation: support-message-enter 200ms ease both; }
+.support-message > svg { width: 22px; height: 22px; margin-top: 4px; color: var(--purple); }
+.support-message h2 { font-size: 19px; font-weight: 900; line-height: 1.4; margin: 0 0 6px; color: var(--purple-dark); }
+.support-message p { font-size: 16px; line-height: 1.6; }
+.support-message button { width: 36px; min-height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--purple-dark); font-size: 26px; }
+@keyframes support-message-enter { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .support-message { animation: none; } }

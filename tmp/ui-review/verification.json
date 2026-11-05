@@ -1,0 +1,56 @@
+[
+  {
+    "id": "fagerstrom",
+    "width": 320,
+    "scrollWidth": 320,
+    "cards": 6,
+    "points": 8,
+    "inside": true,
+    "font": true
+  },
+  {
+    "id": "fagerstrom",
+    "width": 360,
+    "scrollWidth": 360,
+    "cards": 6,
+    "points": 8,
+    "inside": true,
+    "font": true
+  },
+  {
+    "id": "fagerstrom",
+    "width": 390,
+    "scrollWidth": 390,
+    "cards": 6,
+    "points": 8,
+    "inside": true,
+    "font": true
+  },
+  {
+    "id": "richmond",
+    "width": 320,
+    "scrollWidth": 320,
+    "cards": 4,
+    "points": 12,
+    "inside": true,
+    "font": true
+  },
+  {
+    "id": "richmond",
+    "width": 360,
+    "scrollWidth": 360,
+    "cards": 4,
+    "points": 12,
+    "inside": true,
+    "font": true
+  },
+  {
+    "id": "richmond",
+    "width": 390,
+    "scrollWidth": 390,
+    "cards": 4,
+    "points": 12,
+    "inside": true,
+    "font": true
+  }
+]
