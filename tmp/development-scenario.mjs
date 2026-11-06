@@ -1,0 +1,85 @@
+import tracking from './home-scenario.mjs'
+
+export default async function verify(args) {
+  await tracking(args)
+  const { assert, evaluate, waitFor, pause, send, writeFile, join, output, browserErrors, base } = args
+  const open = async () => { await evaluate(`document.querySelector('.dev-tools-trigger').click()`);await waitFor(`!!document.querySelector('.dev-dialog[open]')`) }
+  const click = (selector,text) => evaluate(`[...document.querySelectorAll(${JSON.stringify(selector)})].find(b=>b.textContent.trim()===${JSON.stringify(text)}).click()`)
+  const snapshot = () => evaluate(`new Promise((resolve,reject)=>{const r=indexedDB.open('sinumo-local');r.onsuccess=()=>{const db=r.result,names=[...db.objectStoreNames],tx=db.transaction(names),data={};for(const name of names)tx.objectStore(name).getAll().onsuccess=e=>data[name]=e.target.result;tx.oncomplete=()=>{db.close();resolve(data)};tx.onerror=()=>reject(tx.error)}})`)
+  await waitFor(`!!document.querySelector('.dev-tools-trigger')&&document.querySelector('.storage-notice')?.textContent.includes('Guardado')`)
+  const before = await snapshot()
+  assert.equal(before.onboarding[0].value.completed,true)
+  await evaluate(`new Promise(resolve=>{const r=indexedDB.open('sinumo-unrelated-test',1);r.onupgradeneeded=()=>r.result.createObjectStore('keep');r.onsuccess=()=>{const db=r.result,tx=db.transaction('keep','readwrite');tx.objectStore('keep').put('conservar','key');tx.oncomplete=()=>{db.close();resolve(true)}}})`)
+  await open()
+  assert.ok(await evaluate(`document.querySelector('.dev-dialog').textContent.includes('completado')`))
+  assert.ok(await evaluate(`document.querySelector('.dev-dialog').textContent.includes('IndexedDB')`))
+  await click('.dev-dialog button','Repetir onboarding')
+  await waitFor(`!!document.querySelector('.dev-preview .assessment-card')`)
+  assert.ok(await evaluate(`document.querySelector('.dev-preview-banner').textContent.includes('Solo memoria')`))
+  await open()
+  for(const [page, selector] of [['fagerstrom','.instrument-page'],['richmond','.instrument-page'],['readiness','.readiness-page'],['consumption','#consumption-daily'],['personalization','#profile-nickname'],['welcome','.personalized-welcome']]) {
+    await evaluate(`(()=>{const e=document.querySelector('#dev-page');e.value='${page}';e.dispatchEvent(new Event('change',{bubbles:true}))})()`)
+    await click('.dev-dialog button','PREVISUALIZAR PANTALLA')
+    // Los nombres de clase del cuestionario se comprueban mediante su título.
+    await waitFor(`!document.querySelector('.dev-dialog')&&!!document.querySelector('.dev-preview')`)
+    if(page==='personalization') {
+      await evaluate(`(()=>{const e=document.querySelector('#profile-nickname');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'Solo copia');e.dispatchEvent(new Event('input',{bubbles:true}))})()`)
+    } else if(page==='consumption') {
+      assert.ok(await evaluate(`!!document.querySelector('${selector}')`))
+      await evaluate(`(()=>{const e=document.querySelector('#consumption-daily');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'99');e.dispatchEvent(new Event('input',{bubbles:true}))})()`)
+    } else if(page==='welcome') {
+      assert.ok(await evaluate(`document.querySelector('.personalized-welcome').textContent.includes('Solo copia')`))
+    }
+    assert.deepEqual(await snapshot(),before,'La previsualización no escribe ningún almacén')
+    if(page!=='welcome')await open()
+  }
+  await click('.personalized-welcome button','COMENZAR')
+  await waitFor(`document.querySelector('.dev-preview h1')?.textContent==='Fin de la previsualización'`)
+  assert.deepEqual(await snapshot(),before)
+  await click('.dev-preview button','VOLVER A LA APLICACIÓN')
+  await waitFor(`!!document.querySelector('.home-greeting')`)
+  assert.ok(await evaluate(`document.querySelector('.home-greeting').textContent.includes('Alex')`))
+  assert.deepEqual(await snapshot(),before)
+  // Cancelar y cerrar la confirmación nunca borran datos.
+  await open();await click('.dev-dialog button','Restablecer datos de prueba')
+  assert.equal(await evaluate(`[...document.querySelectorAll('.dev-dialog button')].find(b=>b.textContent==='ELIMINAR DATOS DE PRUEBA').disabled`),true)
+  await click('.dev-dialog button','Cancelar');await click('.dev-dialog button','Restablecer datos de prueba')
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27})
+  await waitFor(`!document.querySelector('.dev-dialog')`)
+  assert.deepEqual(await snapshot(),before)
+  // Fallo a mitad de la transacción: debe abortarse también el primer clear.
+  await evaluate(`window.realClear=IDBObjectStore.prototype.clear;IDBObjectStore.prototype.clear=function(...args){if(this.name==='clinical')throw new DOMException('Fallo simulado','UnknownError');return window.realClear.apply(this,args)};void 0`)
+  await open();await click('.dev-dialog button','Restablecer datos de prueba')
+  await evaluate(`document.querySelector('.dev-reset-confirm input').click()`)
+  await click('.dev-dialog button','ELIMINAR DATOS DE PRUEBA')
+  await waitFor(`document.querySelector('.dev-dialog [role="alert"]')?.textContent.includes('No se reinició')`)
+  assert.ok(await evaluate(`!!document.querySelector('.home-greeting')`))
+  assert.deepEqual(await snapshot(),before)
+  // Mantener temporalmente abierta la transacción prueba que React no se reinicia antes.
+  await evaluate(`window.holdReset=true;IDBObjectStore.prototype.clear=function(...args){const r=window.realClear.apply(this,args);if(this.name==='profile'){const store=this;const keep=()=>{if(window.holdReset){const q=store.get('__test_hold__');q.onsuccess=keep}};keep()}return r};void 0`)
+  await click('.dev-dialog button','ELIMINAR DATOS DE PRUEBA')
+  await waitFor(`document.querySelector('.dev-reset-confirm')?.getAttribute('aria-busy')==='true'`)
+  await pause(150)
+  assert.ok(await evaluate(`!!document.querySelector('.home-greeting')`))
+  assert.ok(await evaluate(`document.querySelector('.dev-dialog').textContent.includes('Restableciendo')`))
+  await evaluate(`window.holdReset=false;IDBObjectStore.prototype.clear=window.realClear;void 0`)
+  await waitFor(`!document.querySelector('.dev-dialog')&&!document.querySelector('.home-greeting')`)
+  await waitFor(`!![...document.querySelectorAll('button')].find(b=>b.textContent==='ENTRAR')`)
+  const after=await snapshot()
+  assert.equal(after.dailyRecords.length,0);assert.equal(after.referencePeriods.length,0);assert.equal(after.episodes.length,0)
+  assert.equal(after.profile[0].value.nickname,'');assert.equal(after.onboarding[0].value.completed,false)
+  assert.deepEqual(after.clinical[0].value.answers,{fagerstrom:{},richmond:{},readiness:{}})
+  const other=await evaluate(`new Promise(resolve=>{const r=indexedDB.open('sinumo-unrelated-test');r.onsuccess=()=>{const db=r.result;db.transaction('keep').objectStore('keep').get('key').onsuccess=e=>{resolve(e.target.result);db.close()}}})`)
+  assert.equal(other,'conservar')
+  await send('Page.navigate',{url:'about:blank'});await send('Page.navigate',{url:base})
+  await waitFor(`!![...document.querySelectorAll('button')].find(b=>b.textContent==='ENTRAR')`)
+  assert.equal((await snapshot()).dailyRecords.length,0)
+  await open()
+  await send('Emulation.setDeviceMetricsOverride',{width:320,height:844,deviceScaleFactor:1,mobile:true})
+  assert.ok(await evaluate(`document.querySelector('.dev-dialog').scrollWidth<=document.querySelector('.dev-dialog').clientWidth`))
+  const shot=await send('Page.captureScreenshot',{format:'png'})
+  await writeFile(join(output,'development-panel-320.png'),Buffer.from(shot.data,'base64'))
+  assert.deepEqual(browserErrors,[])
+  await writeFile(join(output,'development-verification.json'),JSON.stringify({status:'PASS',isolatedPreview:true,realCompletionPreserved:true,failedResetPreservedData:true,waitedForCommit:true,unrelatedDatabase:other,consoleErrors:browserErrors},null,2))
+  console.log('PASS: previsualización aislada de todas las pantallas, completitud real intacta, cancelación, fallo atómico, espera del commit, reinicio limpio y otras bases conservadas.')
+}

@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "isolatedPreview": true,
+  "realCompletionPreserved": true,
+  "failedResetPreservedData": true,
+  "waitedForCommit": true,
+  "unrelatedDatabase": "conservar",
+  "consoleErrors": []
+}

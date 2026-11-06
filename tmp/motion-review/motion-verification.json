@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "avatars": 9,
+  "widths": [
+    320,
+    360,
+    390
+  ],
+  "confirmCount": 1,
+  "calendarChanges": 1,
+  "skipCount": 1,
+  "consoleErrors": []
+}

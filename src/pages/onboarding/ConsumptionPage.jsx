@@ -52,7 +52,7 @@ export default function ConsumptionPage({ values, dispatch }) {
       </div>
       <Choices name="stopped" legend="¿Ya dejaste de fumar? (opcional)" required={false} options={[[ 'yes', 'Sí' ], [ 'no', 'No' ]]} value={values.stopped} onChange={value => { if (value !== 'yes') setShowSupport(false); change('stopped', value) }} />
       {values.stopped === 'yes' && <div className="onboarding-panel field-card">
-        <SinumoDatePicker id="quit-date" label="¿Cuándo fue tu último día de consumo? (opcional)" value={values.quitDate} max={localDateString(now)}
+        <SinumoDatePicker animated id="quit-date" label="¿Cuándo fue tu último día de consumo? (opcional)" value={values.quitDate} max={localDateString(now)}
           invalid={Boolean(errors.quitDate)} describedBy={`quit-date-hint${errors.quitDate ? ' quit-date-error' : ''}`} onChange={changeDate} triggerRef={dateTrigger} />
         <small id="quit-date-hint">Puedes dejarla vacía e incorporarla o modificarla posteriormente.</small>
         {errors.quitDate && <small className="field-error" id="quit-date-error">{errors.quitDate}</small>}

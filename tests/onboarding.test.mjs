@@ -67,7 +67,7 @@ test('saltar cada etapa conserva datos y no completa evaluaciones pendientes', (
   assert.deepEqual(state.completed, { fagerstrom: false, richmond: false, readiness: false })
   state = onboardingReducer(state, { type: 'consumption', field: 'price', value: '6500' })
   state = onboardingReducer(state, { type: 'skip' })
-  assert.equal(state.page, 'welcome')
+  assert.equal(state.page, 'personalization')
   assert.equal(state.skipped.consumption, true)
   assert.equal(state.consumption.price, '6500')
   assert.equal(state.answers.readiness.situation, 'smoking')
@@ -97,12 +97,12 @@ test('fecha valida el calendario y el día local, sin inventar una fecha', () =>
   assert.ok(consumptionErrors({ ...validConsumption, quitDate: 'invalid' }, now).quitDate)
 })
 
-test('el reducer bloquea consumo incompleto y conserva datos tras bienvenida y regreso', () => {
+test('el reducer bloquea consumo incompleto y conserva datos tras personalización y regreso', () => {
   let state = createOnboardingState()
   assert.equal(onboardingReducer(state, { type: 'completeConsumption' }).page, 'process')
   for (const [field, value] of Object.entries(validConsumption)) state = onboardingReducer(state, { type: 'consumption', field, value })
   state = onboardingReducer(state, { type: 'completeConsumption' })
-  assert.equal(state.page, 'welcome')
+  assert.equal(state.page, 'personalization')
   assert.equal(state.consumptionCompleted, true)
   state = onboardingReducer(state, { type: 'navigate', page: 'consumption' })
   assert.deepEqual(state.consumption, validConsumption)

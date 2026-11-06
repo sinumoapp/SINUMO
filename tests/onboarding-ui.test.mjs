@@ -8,7 +8,7 @@ import { instruments } from '../src/data/instruments.js'
 
 let server, Onboarding, SkipDialog, App, InstrumentQuestion, ReadinessPage, DiscreteSlider
 before(async () => {
-  server = await createServer({ server: { middlewareMode: true }, appType: 'custom' })
+  server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' })
   Onboarding = (await server.ssrLoadModule('/src/pages/Onboarding.jsx')).default
   SkipDialog = (await server.ssrLoadModule('/src/components/onboarding/SkipDialog.jsx')).default
   App = (await server.ssrLoadModule('/src/App.jsx')).default
@@ -30,15 +30,15 @@ function session() {
     html() { return renderToStaticMarkup(createElement(Onboarding, props())) },
     back() {
       if (state.page === 'process') menus++
-      else dispatch({ type: 'navigate', page: state.page === 'welcome' ? 'consumption' : 'process' })
+      else dispatch({ type: 'navigate', page: state.page === 'welcome' ? 'personalization' : state.page === 'personalization' ? 'consumption' : 'process' })
     },
     skip() { dispatch({ type: 'skip' }) },
   }
 }
 
-test('App conserva el acceso inicial mediante la introducción', () => {
+test('App espera la lectura local antes de decidir entre introducción y Home', () => {
   const html = renderToStaticMarkup(createElement(App))
-  assert.ok(html.includes('Presentación de SINUMO'))
+  assert.ok(html.includes('Cargando tus datos de SINUMO'))
   assert.ok(!html.includes('Comencemos tu proceso'))
 })
 
@@ -78,9 +78,14 @@ test('todas las pantallas y los regresos mantienen los datos de la sesión', () 
   s.skip()
   assert.match(s.html(), /value="6500"/)
   s.skip()
+  assert.equal(s.state.page, 'personalization')
+  assert.match(s.html(), /PERSONALIZA TU EXPERIENCIA/)
+  s.dispatch({ type: 'continuePersonalization' })
   assert.equal(s.state.page, 'welcome')
-  assert.match(s.html(), /¡Bienvenido a SINUMO!/)
-  assert.equal((s.html().match(/class="is-current"/g) ?? []).length, 2)
+  assert.match(s.html(), /¡QUÉ BUENO TENERTE EN SINUMO!/)
+  assert.equal((s.html().match(/class="is-current"/g) ?? []).length, 3)
+  s.back()
+  assert.equal(s.state.page, 'personalization')
   s.back()
   assert.equal(s.state.page, 'consumption')
   s.back()
@@ -103,7 +108,7 @@ test('consumo completo habilita Continuar con fecha opcional vacía', () => {
   assert.match(html, /type="hidden" name="quit-date" value=""/)
   assert.doesNotMatch(html, /type="date"/)
   s.dispatch({ type: 'completeConsumption' })
-  assert.equal(s.state.page, 'welcome')
+  assert.equal(s.state.page, 'personalization')
   s.back()
   assert.equal(s.state.consumption.daily, '0')
   assert.equal(s.state.consumption.quitDate, '')
@@ -234,4 +239,30 @@ test('resultado indeterminado no se completa y un conflicto muestra una adverten
   html = renderToStaticMarkup(createElement(ReadinessPage, { answers: { situation: 'quit_recent' }, view: 'result', consumption: { stopped: 'no' }, dispatch() {} }))
   assert.match(html, /Revisa tus datos/)
   assert.doesNotMatch(html, /días de abstinencia/)
+})
+
+test('personalización sin datos muestra controles opcionales y notificaciones deshabilitadas', () => {
+  const s = session()
+  s.dispatch({ type: 'navigate', page: 'personalization' })
+  const html = s.html()
+  assert.match(html, /PERSONALIZA TU EXPERIENCIA/)
+  assert.match(html, /type="submit"[^>]*>CONTINUAR/)
+  assert.doesNotMatch(html, /checked=""/)
+  assert.match(html, /role="switch"[^>]*disabled=""/)
+  assert.match(html, /PRÓXIMAMENTE/)
+})
+
+test('la bienvenida escapa el apodo como texto y la pantalla final no ofrece reinicio', () => {
+  const s = session()
+  s.dispatch({ type: 'navigate', page: 'personalization' })
+  s.dispatch({ type: 'profile', field: 'nickname', value: '<b>Alex</b>' })
+  s.dispatch({ type: 'profile', field: 'gender', value: 'mujer' })
+  s.dispatch({ type: 'continuePersonalization' })
+  assert.match(s.html(), /¡BIENVENIDA A SINUMO!/)
+  assert.match(s.html(), /&lt;b&gt;Alex&lt;\/b&gt;/)
+  assert.doesNotMatch(s.html(), /<b>Alex<\/b>/)
+  s.dispatch({ type: 'completeOnboarding', completedAt: '2026-11-05T15:00:00Z' })
+  assert.match(s.html(), /Cigarrillos evitados/)
+  assert.doesNotMatch(s.html(), /onboarding-header|Reiniciar/)
+  assert.match(s.html(), /home-bottom-nav/)
 })

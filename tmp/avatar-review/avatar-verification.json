@@ -1,0 +1,76 @@
+{
+  "status": "PASS",
+  "images": 9,
+  "crop": [
+    {
+      "id": "avatar_01",
+      "white": 0,
+      "fit": "cover",
+      "ratio": 1,
+      "overflow": "hidden"
+    },
+    {
+      "id": "avatar_02",
+      "white": 0,
+      "fit": "cover",
+      "ratio": 1,
+      "overflow": "hidden"
+    },
+    {
+      "id": "avatar_03",
+      "white": 0,
+      "fit": "cover",
+      "ratio": 1,
+      "overflow": "hidden"
+    },
+    {
+      "id": "avatar_04",
+      "white": 0,
+      "fit": "cover",
+      "ratio": 1,
+      "overflow": "hidden"
+    },
+    {
+      "id": "avatar_05",
+      "white": 0,
+      "fit": "cover",
+      "ratio": 1,
+      "overflow": "hidden"
+    },
+    {
+      "id": "avatar_06",
+      "white": 0,
+      "fit": "cover",
+      "ratio": 1,
+      "overflow": "hidden"
+    },
+    {
+      "id": "avatar_07",
+      "white": 0,
+      "fit": "cover",
+      "ratio": 1,
+      "overflow": "hidden"
+    },
+    {
+      "id": "avatar_08",
+      "white": 0,
+      "fit": "cover",
+      "ratio": 1,
+      "overflow": "hidden"
+    },
+    {
+      "id": "avatar_09",
+      "white": 0,
+      "fit": "cover",
+      "ratio": 1,
+      "overflow": "hidden"
+    }
+  ],
+  "widths": [
+    320,
+    360,
+    390
+  ],
+  "savedAvatar": "avatar_09",
+  "consoleErrors": []
+}

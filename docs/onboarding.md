@@ -1,7 +1,8 @@
 ﻿# Registro inicial de SINUMO
 
-Prototipo sin persistencia: usar únicamente datos ficticios. Al recargar se pierde
-el estado. No calcula ahorro ni cigarrillos evitados.
+Prototipo: usar únicamente datos ficticios. El estado se conserva localmente en
+IndexedDB. Home calcula reducción y ahorro estimado solo con registros confirmados
+y referencias suficientes; consulta [Home y seguimiento](home.md).
 
 ## Instrumentos y revisión clínica
 
@@ -69,7 +70,10 @@ con movimiento reducido la pregunta cambia inmediatamente y los controles se
 bloquean brevemente durante 200 ms para evitar respuestas por doble pulsación.
 
 Confirmar un salto cambia de etapa sin completar evaluaciones pendientes. El
-progreso muestra una o dos posiciones de cinco; las otras tres están reservadas.
+progreso muestra una, dos o tres posiciones de cinco para evaluaciones, consumo
+y personalización. Las otras dos están reservadas. Después de la bienvenida,
+COMENZAR finaliza el onboarding y abre MI ESPACIO SINUMO. Véase
+`docs/personalization.md` para el perfil, la finalización y la persistencia pendiente.
 
 ## Verificación
 

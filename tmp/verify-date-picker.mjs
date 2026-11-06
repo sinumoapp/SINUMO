@@ -154,7 +154,7 @@ try {
   assert.equal(await evaluate('document.querySelector(".sinumo-calendar")!==null'),false)
   assert.equal(await evaluate('document.activeElement.id'),'quit-date')
   await evaluate('document.querySelector(".onboarding-form > button").click()')
-  await waitFor('document.querySelector("h1")?.textContent==="¡Bienvenido a SINUMO!"&&!document.querySelector("[inert]")')
+  await waitFor('document.querySelector("h1")?.textContent==="PERSONALIZA TU EXPERIENCIA"&&!document.querySelector("[inert]")')
   await evaluate('document.querySelector(".onboarding-header button").click()')
   await waitFor('document.querySelector("h1")?.textContent==="Tu consumo"&&!document.querySelector("[inert]")')
   assert.equal(await evaluate('document.querySelector("input[name=quit-date]").value'),keyboardDate)

@@ -1,0 +1,124 @@
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { createOnboardingState, onboardingReducer } from '../state/onboarding'
+import { createOnboardingSnapshot } from '../services/onboardingPersistence'
+import { clearSinumoTestData, loadLocalData, saveDailyRecord, saveOnboardingData } from '../services/indexedDb'
+import { normalizeProfile } from '../utils/profile'
+import { serializeDateOnly } from '../utils/dateOnly'
+import { createReferencePeriod, prepareDailyRecord } from '../state/tracking'
+
+export function restoreOnboarding(snapshot) {
+  const initial = createOnboardingState()
+  if (!snapshot) return initial
+  if (snapshot.schemaVersion !== 1) throw new Error('Esta versión de los datos necesita una actualización de SINUMO.')
+  const clinical = snapshot.clinical ?? {}
+  const progress = snapshot.onboarding ?? {}
+  const completed = progress.completed === true && Boolean(progress.completedAt)
+  const pages = ['process', 'fagerstrom', 'richmond', 'readiness', 'consumption', 'personalization', 'welcome']
+  return {
+    ...initial, answers: { ...initial.answers, ...clinical.answers }, results: { ...initial.results, ...clinical.results },
+    completed: { ...initial.completed, ...clinical.completed }, readinessStage: clinical.readinessStage ?? null,
+    readinessEvaluatedAt: clinical.readinessEvaluatedAt ?? null,
+    readinessView: ['situation', 'intention', 'attempt24h', 'result'].includes(progress.readinessView) ? progress.readinessView : 'situation',
+    consumption: { ...initial.consumption, ...snapshot.consumption?.values }, consumptionCompleted: snapshot.consumption?.completed === true,
+    profile: normalizeProfile(snapshot.profile), onboarding: { completed, completedAt: completed ? progress.completedAt : null },
+    skipped: { ...initial.skipped, ...progress.skipped }, page: completed ? 'dashboard' : pages.includes(progress.page) ? progress.page : 'process',
+  }
+}
+
+function reducer(state, action) { return action.type === 'restoreLocalState' ? action.value : onboardingReducer(state, action) }
+
+export default function useSinumoStore(onReady) {
+  const [state, dispatch] = useReducer(reducer, undefined, createOnboardingState)
+  const [ready, setReady] = useState(false)
+  const [loadError, setLoadError] = useState('')
+  const [loadAttempt, setLoadAttempt] = useState(0)
+  const [saveStatus, setSaveStatus] = useState('idle')
+  const [saveError, setSaveError] = useState('')
+  const [data, setData] = useState({ metadata: null, periods: [], records: [] })
+  const [resetting, setResetting] = useState(false)
+  const resetLock = useRef(false)
+  const metadata = useRef(null), periods = useRef([]), queue = useRef(Promise.resolve()), pending = useRef(0)
+  const failures = useRef(new Map())
+
+  const enqueue = useCallback((task, key = 'onboarding') => {
+    if (resetLock.current) return Promise.reject(new Error('El restablecimiento está en curso.'))
+    pending.current++
+    setSaveStatus('saving')
+    const promise = queue.current.catch(() => {}).then(task)
+    queue.current = promise
+    promise.then(() => {
+      pending.current--
+      failures.current.delete(key)
+      if (pending.current === 0) {
+        setSaveStatus(failures.current.size ? 'error' : 'saved')
+        setSaveError(failures.current.size ? [...failures.current.values()][0].error : '')
+      }
+    }, error => {
+      pending.current--
+      failures.current.set(key, { task, error: error.message || 'No se pudieron guardar los datos.' })
+      setSaveStatus('error'); setSaveError(error.message || 'No se pudieron guardar los datos.')
+    })
+    return promise
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    loadLocalData().then(loaded => {
+      if (!active) return
+      const restored = restoreOnboarding(loaded.snapshot)
+      const info = loaded.metadata ?? { profileCreatedAt: new Date().toISOString(), trackingStartedOn: null }
+      metadata.current = info; periods.current = loaded.periods
+      setData({ metadata: info, periods: loaded.periods, records: loaded.records })
+      dispatch({ type: 'restoreLocalState', value: restored })
+      setReady(true); setLoadError(''); onReady(restored)
+    }).catch(error => { if (active) setLoadError(error.message || 'No se pudieron leer tus datos locales.') })
+    return () => { active = false }
+  }, [loadAttempt, onReady])
+
+  useEffect(() => {
+    if (!ready || resetLock.current) return
+    const snapshot = createOnboardingSnapshot(state)
+    enqueue(async () => {
+      let info = metadata.current
+      let references = periods.current
+      if (state.onboarding.completed && !info.trackingStartedOn) {
+        const start = serializeDateOnly(new Date(state.onboarding.completedAt))
+        info = { ...info, trackingStartedOn: start }
+        if (!references.length) references = [createReferencePeriod(state.consumption, start)]
+      }
+      await saveOnboardingData(snapshot, info, references)
+      metadata.current = info; periods.current = references
+      setData(previous => ({ ...previous, metadata: info, periods: references }))
+    }).catch(() => {})
+  }, [state, ready, enqueue, resetting])
+
+  const saveRecord = async (values, confirmed) => {
+    const existing = data.records.find(record => record.date === values.date)
+    const record = prepareDailyRecord(values, existing, data.periods, data.metadata, confirmed)
+    await enqueue(async () => {
+      await saveDailyRecord(record)
+      setData(previous => ({ ...previous, records: [...previous.records.filter(item => item.date !== record.date), record].sort((a, b) => b.date.localeCompare(a.date)) }))
+    }, `daily:${record.date}`)
+    return record
+  }
+  const guardedDispatch = useCallback(action => { if (!resetLock.current) dispatch(action) }, [])
+  const resetForDevelopment = import.meta.env.DEV ? async () => {
+    if (resetLock.current) throw new Error('El restablecimiento ya está en curso.')
+    if (!ready) throw new Error('Espera a que termine la lectura de los datos antes de restablecerlos.')
+    resetLock.current = true; setResetting(true)
+    try {
+      // Las escrituras previas terminan antes del borrado. No pueden repoblarlo después.
+      await queue.current.catch(() => {})
+      await clearSinumoTestData()
+      failures.current.clear()
+      // App se remonta solo después de resolver esta promesa. El bloqueo continúa
+      // hasta ese momento; ante un fallo se conserva el estado React existente.
+    } catch (error) {
+      resetLock.current = false; setResetting(false)
+      throw error
+    }
+  } : undefined
+  return { state, dispatch: guardedDispatch, ready, loadError, retryLoad: () => setLoadAttempt(value => value + 1), data, saveRecord,
+    resetting, resetForDevelopment,
+    saveStatus, saveError, retrySave: () => { for (const [key, failure] of failures.current) enqueue(failure.task, key).catch(() => {}) } }
+}

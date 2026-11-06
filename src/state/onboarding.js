@@ -1,5 +1,7 @@
 import { instruments } from '../data/instruments.js'
 import { classifyReadiness, updateReadinessAnswers, readinessEntryView } from './readiness.js'
+import { limitNickname, normalizeProfile } from '../utils/profile.js'
+import { getAvatar } from '../data/avatars.js'
 
 export const assessmentIds = ['fagerstrom', 'richmond', 'readiness']
 
@@ -15,6 +17,8 @@ export function createOnboardingState() {
     consumption: { daily: '', price: '', packSize: '20', startYear: '', stopped: '', quitDate: '' },
     consumptionCompleted: false,
     skipped: { process: false, consumption: false },
+    profile: { avatarId: null, nickname: '', gender: null },
+    onboarding: { completed: false, completedAt: null },
   }
 }
 
@@ -84,6 +88,7 @@ export function canContinueProcess(state) {
 export function onboardingReducer(state, action) {
   switch (action.type) {
     case 'navigate':
+      if (state.onboarding.completed) return { ...state, page: 'dashboard' }
       return { ...state, page: action.page, readinessView: action.page === 'readiness' ? readinessEntryView(state.answers.readiness, state.completed.readiness) : state.readinessView }
     case 'readinessNavigate':
       if (!['situation', 'intention', 'attempt24h', 'result'].includes(action.view)) return state
@@ -117,10 +122,23 @@ export function onboardingReducer(state, action) {
     case 'consumption':
       return { ...state, consumption: { ...state.consumption, [action.field]: action.value }, consumptionCompleted: false }
     case 'completeConsumption':
-      return isConsumptionValid(state.consumption) ? { ...state, page: 'welcome', consumptionCompleted: true, skipped: { ...state.skipped, consumption: false } } : state
+      return isConsumptionValid(state.consumption) ? { ...state, page: 'personalization', consumptionCompleted: true, skipped: { ...state.skipped, consumption: false } } : state
+    case 'profile': {
+      if (!['nickname', 'gender', 'avatarId'].includes(action.field)) return state
+      if (action.field === 'avatarId' && action.value !== null && !getAvatar(action.value)) return state
+      const value = action.field === 'nickname' ? limitNickname(action.value) : normalizeProfile({ [action.field]: action.value })[action.field]
+      return { ...state, profile: { ...state.profile, [action.field]: value } }
+    }
+    case 'continuePersonalization':
+      return state.page === 'personalization' && !state.onboarding.completed
+        ? { ...state, profile: normalizeProfile(state.profile), page: 'welcome' } : state
+    case 'completeOnboarding':
+      if (state.page !== 'welcome' || state.onboarding.completed || !action.completedAt || Number.isNaN(Date.parse(action.completedAt))) return state
+      return { ...state, page: 'dashboard', profile: normalizeProfile(state.profile), onboarding: { completed: true, completedAt: action.completedAt } }
     case 'skip': {
+      if (['personalization', 'welcome', 'dashboard'].includes(state.page)) return state
       const stage = state.page === 'consumption' ? 'consumption' : 'process'
-      return { ...state, page: stage === 'process' ? 'consumption' : 'welcome', skipped: { ...state.skipped, [stage]: true } }
+      return { ...state, page: stage === 'process' ? 'consumption' : 'personalization', skipped: { ...state.skipped, [stage]: true } }
     }
     default:
       return state

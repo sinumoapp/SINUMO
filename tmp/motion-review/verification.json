@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "savedRecords": [
+    {
+      "date": "2026-11-05",
+      "total": 8,
+      "mode": "daily_total",
+      "status": "confirmed",
+      "closed": true,
+      "confirmedAt": "2026-11-06T04:20:59.544Z",
+      "updatedAt": "2026-11-06T04:20:59.544Z",
+      "referenceId": "initial_2026-11-01",
+      "time": null,
+      "trigger": null,
+      "triggerNote": ""
+    },
+    {
+      "date": "2026-11-06",
+      "total": 0,
+      "mode": "daily_total",
+      "status": "confirmed",
+      "closed": true,
+      "confirmedAt": "2026-11-06T04:20:57.815Z",
+      "updatedAt": "2026-11-06T04:20:57.815Z",
+      "referenceId": "initial_2026-11-06",
+      "time": null,
+      "trigger": null,
+      "triggerNote": ""
+    }
+  ],
+  "consoleErrors": [],
+  "widths": [
+    320,
+    360,
+    390
+  ]
+}

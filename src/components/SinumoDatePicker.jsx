@@ -2,10 +2,23 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { DayPicker } from 'react-day-picker'
 import { es } from 'react-day-picker/locale'
 import { formatDateOnly, isAllowedDateOnly, parseDateOnly, serializeDateOnly } from '../utils/dateOnly'
+import AnimatedDialog from './AnimatedDialog'
 import 'react-day-picker/style.css'
 import '../styles/date-picker.css'
 
-export default function SinumoDatePicker({ id, label, value = '', onChange, max = serializeDateOnly(new Date()), describedBy, invalid = false, triggerRef }) {
+function CalendarContent({ panelId, selected, end, min, value, requiredSelection, animated, onChoose, onClose }) {
+  return <>
+    <p id={`${panelId}-hint`} className="sinumo-calendar-hint">Elige mes y año o usa las flechas. Las fechas futuras no están disponibles.</p>
+    <DayPicker className="sinumo-calendar" mode="single" selected={selected} onSelect={onChoose} locale={es} required={requiredSelection}
+      weekStartsOn={1} captionLayout="dropdown" navLayout="after" autoFocus={!animated} noonSafe
+      defaultMonth={selected ?? end} startMonth={parseDateOnly(min) ?? new Date(Math.min(1900, selected?.getFullYear() ?? 1900), 0, 1, 12)}
+      endMonth={end} disabled={[{ after: end }, ...(min ? [{ before: parseDateOnly(min) }] : [])]} today={parseDateOnly(serializeDateOnly(new Date()))}
+      footer={value && selected ? `Fecha seleccionada: ${formatDateOnly(value)}` : 'Fecha opcional. Puedes dejarla vacía.'} />
+    <button className="sinumo-date-action" type="button" onClick={onClose}>Cerrar calendario</button>
+  </>
+}
+
+export default function SinumoDatePicker({ id, label, value = '', onChange, min, max = serializeDateOnly(new Date()), describedBy, invalid = false, triggerRef, clearable = true, requiredSelection = false, animated = false }) {
   const [open, setOpen] = useState(false)
   const ownTrigger = useRef(null)
   const button = triggerRef ?? ownTrigger
@@ -15,24 +28,30 @@ export default function SinumoDatePicker({ id, label, value = '', onChange, max 
   const end = parseDateOnly(max) ?? parseDateOnly(serializeDateOnly(new Date()))
 
   useEffect(() => {
-    if (!open) return
+    if (!open || animated) return
     const closeOutside = event => { if (!container.current?.contains(event.target)) setOpen(false) }
     document.addEventListener('pointerdown', closeOutside)
     return () => document.removeEventListener('pointerdown', closeOutside)
-  }, [open])
+  }, [open, animated])
 
-  const close = () => { setOpen(false); button.current?.focus() }
+  const close = () => { setOpen(false); if (!animated) button.current?.focus() }
   const choose = date => {
     const next = date ? serializeDateOnly(date) : ''
-    if (next && !isAllowedDateOnly(next, max)) return
+    if (next && (!isAllowedDateOnly(next, max) || (min && next < min))) return
     onChange(next)
     close()
   }
+  const chooseAnimated = (date, closeWindow) => {
+    const next = date ? serializeDateOnly(date) : ''
+    if (next && (!isAllowedDateOnly(next, max) || (min && next < min))) return
+    closeWindow(() => { onChange(next); close() })
+  }
+  const calendarProps = { panelId, selected, end, min, value, requiredSelection, animated }
   return <div className="sinumo-date-picker" ref={container}
     onKeyDown={event => {
-      if (event.key === 'Escape' && open) { event.preventDefault(); event.stopPropagation(); close() }
+      if (event.key === 'Escape' && open && !animated) { event.preventDefault(); event.stopPropagation(); close() }
     }}
-    onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}>
+    onBlur={event => { if (!animated && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}>
     <label htmlFor={id}>{label}</label>
     <button ref={button} id={id} type="button" className="sinumo-date-field" aria-expanded={open} aria-controls={panelId}
       aria-describedby={describedBy} aria-invalid={invalid} onClick={() => setOpen(current => !current)}
@@ -42,15 +61,10 @@ export default function SinumoDatePicker({ id, label, value = '', onChange, max 
       <span aria-hidden="true">⌄</span>
     </button>
     <input type="hidden" name={id} value={value} />
-    {open && <div id={panelId} className="sinumo-calendar-panel" role="region" aria-label="Elegir fecha de abandono">
-      <p className="sinumo-calendar-hint">Elige mes y año o usa las flechas. Las fechas futuras no están disponibles.</p>
-      <DayPicker className="sinumo-calendar" mode="single" selected={selected} onSelect={choose} locale={es}
-        weekStartsOn={1} captionLayout="dropdown" navLayout="after" autoFocus noonSafe
-        defaultMonth={selected ?? end} startMonth={new Date(Math.min(1900, selected?.getFullYear() ?? 1900), 0, 1, 12)}
-        endMonth={end} disabled={{ after: end }} today={parseDateOnly(serializeDateOnly(new Date()))}
-        footer={value && selected ? `Fecha seleccionada: ${formatDateOnly(value)}` : 'Fecha opcional. Puedes dejarla vacía.'} />
-      <button className="sinumo-date-action" type="button" onClick={close}>Cerrar calendario</button>
-    </div>}
-    {value && <button className="sinumo-date-action sinumo-date-clear" type="button" onClick={() => choose(undefined)}>Borrar fecha</button>}
+    {open && (animated ? <AnimatedDialog id={panelId} className="sinumo-calendar-dialog" labelledBy={`${panelId}-title`} describedBy={`${panelId}-hint`} openerRef={button}
+      initialFocus=".rdp-selected .rdp-day_button, .rdp-today .rdp-day_button, .rdp-day_button:not(:disabled)" onDismiss={close} dismissOutside>
+      {({ close: closeWindow }) => <><h2 id={`${panelId}-title`}>Elegir fecha de abandono</h2><CalendarContent {...calendarProps} onChoose={date => chooseAnimated(date, closeWindow)} onClose={() => closeWindow()} /></>}
+    </AnimatedDialog> : <div id={panelId} className="sinumo-calendar-panel" role="region" aria-label="Elegir fecha de abandono"><CalendarContent {...calendarProps} onChoose={choose} onClose={close} /></div>)}
+    {value && clearable && <button className="sinumo-date-action sinumo-date-clear" type="button" onClick={() => choose(undefined)}>Borrar fecha</button>}
   </div>
 }

@@ -38,7 +38,7 @@ test('campo vacío sigue siendo opcional y el reducer conserva la fecha al regre
   for (const [field, value] of Object.entries(values)) state = onboardingReducer(state, { type: 'consumption', field, value })
   state = onboardingReducer(state, { type: 'consumption', field: 'quitDate', value: '2020-01-15' })
   state = onboardingReducer(state, { type: 'completeConsumption' })
-  assert.equal(state.page, 'welcome')
+  assert.equal(state.page, 'personalization')
   state = onboardingReducer(state, { type: 'navigate', page: 'consumption' })
   assert.equal(state.consumption.quitDate, '2020-01-15')
   state = onboardingReducer(state, { type: 'consumption', field: 'quitDate', value: '' })

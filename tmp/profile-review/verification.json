@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "widths": [
+    320,
+    360,
+    390
+  ],
+  "consoleErrors": [],
+  "clinicalPreserved": true,
+  "notificationsRequested": 0,
+  "persistence": "React state only"
+}

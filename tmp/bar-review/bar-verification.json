@@ -1,0 +1,160 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "width": 320,
+      "icons": [
+        {
+          "visible": 0.25,
+          "opacity": 0.42
+        },
+        {
+          "visible": 0.25,
+          "opacity": 0.42
+        },
+        {
+          "visible": 0.25,
+          "opacity": 0.42
+        },
+        {
+          "visible": 0.25,
+          "opacity": 0.42
+        }
+      ],
+      "sos": 0.5,
+      "sosOpacity": 0.58,
+      "buttons": 5,
+      "overflow": false,
+      "labels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "width": 360,
+      "icons": [
+        {
+          "visible": 0.25,
+          "opacity": 0.42
+        },
+        {
+          "visible": 0.25,
+          "opacity": 0.42
+        },
+        {
+          "visible": 0.25,
+          "opacity": 0.42
+        },
+        {
+          "visible": 0.25,
+          "opacity": 0.42
+        }
+      ],
+      "sos": 0.5,
+      "sosOpacity": 0.58,
+      "buttons": 5,
+      "overflow": false,
+      "labels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "width": 390,
+      "icons": [
+        {
+          "visible": 0.25,
+          "opacity": 0.42
+        },
+        {
+          "visible": 0.25,
+          "opacity": 0.42
+        },
+        {
+          "visible": 0.25,
+          "opacity": 0.42
+        },
+        {
+          "visible": 0.25,
+          "opacity": 0.42
+        }
+      ],
+      "sos": 0.5,
+      "sosOpacity": 0.58,
+      "buttons": 5,
+      "overflow": false,
+      "labels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "width": 430,
+      "icons": [
+        {
+          "visible": 0.25,
+          "opacity": 0.42
+        },
+        {
+          "visible": 0.25,
+          "opacity": 0.42
+        },
+        {
+          "visible": 0.25,
+          "opacity": 0.42
+        },
+        {
+          "visible": 0.25,
+          "opacity": 0.42
+        }
+      ],
+      "sos": 0.5,
+      "sosOpacity": 0.58,
+      "buttons": 5,
+      "overflow": false,
+      "labels": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "safe": {
+    "icons": [
+      {
+        "visible": 0.25,
+        "opacity": 0.42
+      },
+      {
+        "visible": 0.25,
+        "opacity": 0.42
+      },
+      {
+        "visible": 0.25,
+        "opacity": 0.42
+      },
+      {
+        "visible": 0.25,
+        "opacity": 0.42
+      }
+    ],
+    "sos": 0.5,
+    "sosOpacity": 0.58,
+    "buttons": 5,
+    "overflow": false,
+    "labels": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "consoleErrors": []
+}

@@ -1,0 +1,44 @@
+.animated-dialog {
+  --avatar-float-distance: -2.5px;
+  --avatar-float-duration: 3.6s;
+  --surface-float-distance: -1.5px;
+  --surface-float-duration: 5s;
+  --avatar-selection-scale: 1.06;
+  --avatar-selection-duration: 340ms;
+  transform-origin: center;
+}
+.animated-dialog:focus { outline: none; }
+.animated-dialog[data-motion='opening']::backdrop { animation: surface-backdrop-in var(--surface-open-duration, 400ms) ease both; }
+.animated-dialog[data-motion='closing']::backdrop { animation: surface-backdrop-out var(--surface-close-duration, 300ms) ease both; }
+@keyframes surface-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes surface-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+.avatar-dialog.animated-dialog--floating { padding: 0; background: transparent; box-shadow: none; border-radius: 0; max-height: none; overflow: visible; }
+.avatar-dialog > .dialog-motion-float { padding: 24px 20px; border-radius: 28px; background: var(--white); box-shadow: var(--shadow); max-height: calc(100svh - 28px); overflow-y: auto; animation: surface-float var(--surface-float-duration) ease-in-out infinite; animation-play-state: paused; }
+.animated-dialog[data-motion='open'] > .dialog-motion-float { animation-play-state: running; }
+@keyframes surface-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(var(--surface-float-distance)); } }
+.avatar-option-float { display: block; width: 100%; max-width: 98px; animation: avatar-float var(--avatar-float-duration) ease-in-out infinite; animation-delay: var(--avatar-float-delay, 0s); animation-play-state: paused; }
+.animated-dialog[data-motion='open'] .avatar-option.is-visible input:not(:checked) + .avatar-option-float { animation-play-state: running; }
+.avatar-option-float .avatar-option-visual { display: block; }
+.avatar-option[data-selected-by-user='true'] .avatar-option-visual { animation: avatar-select var(--avatar-selection-duration) cubic-bezier(.2,.75,.25,1) both; }
+@keyframes avatar-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(var(--avatar-float-distance)); } }
+@keyframes avatar-select { 0% { transform: scale(1); } 40% { transform: scale(var(--avatar-selection-scale)); } 75% { transform: scale(.995); } 100% { transform: scale(1); } }
+/* Ámbito exclusivo de onboarding y sus ventanas; no altera Home ni el menú. */
+:where(.onboarding-screen, .avatar-dialog, .skip-dialog, .sinumo-calendar-dialog) :is(.button, .assessment-card, .readiness-option, .instrument-choice, .choice, .sinumo-date-action, .sinumo-date-field, .profile-avatar-link, .profile-avatar-trigger) {
+  transition: transform 200ms cubic-bezier(.2,.8,.3,1.15), filter 150ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+:where(.onboarding-screen, .avatar-dialog, .skip-dialog, .sinumo-calendar-dialog) :is(.button, .assessment-card, .readiness-option, .instrument-choice, .choice, .sinumo-date-action, .sinumo-date-field, .profile-avatar-link, .profile-avatar-trigger):not(:disabled):active {
+  transform: scale(.97); transition-duration: 120ms;
+}
+.sinumo-calendar-dialog { width: min(440px, calc(100% - 24px)); max-height: calc(100svh - 24px); margin: auto; padding: 20px 12px; border: 1px solid var(--secondary); border-radius: 24px; background: var(--white); color: var(--text); overflow-y: auto; }
+.sinumo-calendar-dialog::backdrop { background: #30283d88; }
+.sinumo-calendar-dialog h2 { font-size: 22px; font-weight: 900; color: var(--purple-dark); margin: 0 0 12px; }
+.sinumo-calendar-dialog .sinumo-date-action { width: 100%; margin-top: 12px; }
+.sinumo-calendar-dialog button:focus-visible, .sinumo-calendar-dialog select:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+.onboarding-screen .instrument-option > span { transition: transform 200ms cubic-bezier(.2,.8,.3,1.15), background-color 180ms ease, border-color 180ms ease; }
+.onboarding-screen .instrument-option:active > span { transform: scale(.97); transition-duration: 120ms; }
+@media (max-width: 340px) { .avatar-dialog > .dialog-motion-float { padding: 20px 10px; } }
+@media (prefers-reduced-motion: reduce) {
+  .animated-dialog::backdrop, .dialog-motion-float, .avatar-option-float, .avatar-option-visual { animation: none !important; }
+  :where(.onboarding-screen, .avatar-dialog, .skip-dialog, .sinumo-calendar-dialog) :is(.button, .assessment-card, .readiness-option, .instrument-choice, .choice, .sinumo-date-action, .sinumo-date-field, .profile-avatar-link, .profile-avatar-trigger) { transition: none; transform: none; }
+  .onboarding-screen .instrument-option > span { transition: none; transform: none; }
+}
