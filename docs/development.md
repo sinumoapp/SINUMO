@@ -26,7 +26,7 @@ guardado correcto ni como una conversión automática a almacenamiento en memori
 
 Restablecer pide confirmación mediante una casilla y el botón ELIMINAR DATOS DE
 PRUEBA. Después bloquea nuevas acciones/escrituras, espera la cola de guardado y
-vacía los ocho almacenes conocidos de `sinumo-local` en una transacción atómica.
+vacía los diez almacenes conocidos de `sinumo-local` (incluidos favoritos y preferencias) en una transacción atómica.
 No elimina la estructura de la base, no enumera otras bases y no usa localStorage.
 
 Solo después de `transaction.oncomplete` se remonta App con estado React inicial.

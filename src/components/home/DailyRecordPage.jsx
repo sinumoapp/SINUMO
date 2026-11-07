@@ -3,19 +3,23 @@ import Button from '../Button'
 import SinumoDatePicker from '../SinumoDatePicker'
 import { formatDateOnly } from '../../utils/dateOnly'
 import { recordErrors, triggers } from '../../state/tracking'
+import { getEmotion } from '../../data/emotions'
+import EmotionField from './EmotionField'
 
 function RecordEditor({ date, existing, start, today, onSave, inputRef }) {
-  const [values, setValues] = useState(() => ({ date, total: existing ? String(existing.total) : '', time: existing?.time ?? '', trigger: existing?.trigger ?? '', triggerNote: existing?.triggerNote ?? '' }))
+  const [values, setValues] = useState(() => ({ date, total: existing ? String(existing.total) : '', time: existing?.time ?? '', trigger: existing?.trigger ?? '', triggerNote: existing?.triggerNote ?? '', emotionId: existing?.emotionId ?? null }))
   const [acknowledged, setAcknowledged] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const saveLock = useRef(false)
   const errors = recordErrors(values, start, today)
   const valid = Object.keys(errors).length === 0
   const change = (field, value) => { setValues(previous => ({ ...previous, [field]: value })); setAcknowledged(false) }
   const save = async confirmed => {
-    if (!valid || saving || (confirmed && !acknowledged)) return
+    if (!valid || saveLock.current || (confirmed && !acknowledged)) return
+    saveLock.current = true
     setSaving(true); setError('')
-    try { await onSave(values, confirmed) } catch (error) { setError(`No se guardó el registro. ${error.message}`) } finally { setSaving(false) }
+    try { await onSave(values, confirmed) } catch (error) { setError(`No se guardó el registro. ${error.message}`) } finally { saveLock.current = false; setSaving(false) }
   }
   return <form className="home-card daily-editor" onSubmit={event => { event.preventDefault(); save(false) }}>
     <p className="home-tag">TOTAL DIARIO EDITABLE</p>
@@ -33,6 +37,7 @@ function RecordEditor({ date, existing, start, today, onSave, inputRef }) {
       <small>La hora y el desencadenante no agregan episodios ni cambian el total diario.</small>
     </>}
     <p className="daily-pending">{existing?.status === 'confirmed' ? 'Este día estaba confirmado. Guardarlo pendiente lo excluirá de los indicadores hasta confirmarlo otra vez.' : 'Día pendiente de confirmación. No se incluye en reducción, ahorro ni racha.'}</p>
+    <EmotionField value={values.emotionId} onChange={id=>change('emotionId',id)} disabled={saving}/>
     <Button type="submit" variant="easy" disabled={!valid || saving}>{saving ? 'Guardando…' : 'GUARDAR PENDIENTE'}</Button>
     <label className="daily-confirm"><input type="checkbox" checked={acknowledged} onChange={event => setAcknowledged(event.target.checked)} /><span>Revisé el total y confirmo que el consumo de este día está completo.</span></label>
     <Button disabled={!valid || saving || !acknowledged} onClick={() => save(true)}>CONFIRMAR CONSUMO DEL DÍA</Button>
@@ -58,7 +63,7 @@ export default function DailyRecordPage({ records, metadata, today, onSave }) {
       <RecordEditor key={`${date}:${existing?.updatedAt ?? 'new'}`} date={date} existing={existing} start={start} today={today} onSave={onSave} inputRef={totalInput} />
     </>}
     <section className="home-card daily-history"><h2>Historial de registros</h2>
-      {!records.length ? <p>Aún no tienes registros. Un día vacío no se considera un día sin fumar.</p> : <ul>{[...records].sort((a, b) => b.date.localeCompare(a.date)).map(record => <li key={record.date}><div><strong>{formatDateOnly(record.date)}</strong><span>{record.total} cigarrillos · {record.status === 'confirmed' ? 'Confirmado' : 'Pendiente'}</span></div><button type="button" onClick={() => { setDate(record.date); setEditFocus(value => value + 1) }}>Editar<span className="home-sr-only"> {formatDateOnly(record.date)}</span></button></li>)}</ul>}
+      {!records.length ? <p>Aún no tienes registros. Un día vacío no se considera un día sin fumar.</p> : <ul>{[...records].sort((a, b) => b.date.localeCompare(a.date)).map(record => <li key={record.date}><div><strong>{formatDateOnly(record.date)}</strong><span>{record.total} cigarrillos · {record.status === 'confirmed' ? 'Confirmado' : 'Pendiente'}</span><span>{getEmotion(record.emotionId)?.label || 'Sin emoción indicada'}</span></div><button type="button" onClick={() => { setDate(record.date); setEditFocus(value => value + 1) }}>Editar<span className="home-sr-only"> {formatDateOnly(record.date)}</span></button></li>)}</ul>}
     </section>
   </>
 }

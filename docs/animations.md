@@ -37,6 +37,28 @@ Movimiento reducido omite las transformaciones y flotaciones, y confirma/cierra
 inmediatamente. También se atiende el cambio de preferencia con la ventana abierta.
 Los fades entre páginas y los reducers existentes se conservan.
 
+## Finalización del cierre sin parpadeo
+
+Se reprodujo en desarrollo y en un build servido con `npm run preview` una
+restauración de opacidad de 0 a 1 al cancelar el efecto de salida antes de que
+React desmontara el diálogo. No era una segunda instancia ni una reapertura:
+ocho aperturas producían ocho montajes y ocho desmontajes, pero ocho fotogramas
+opacos adicionales en el final del cierre. StrictMode duplicaba los efectos
+iniciales en desarrollo; el mismo fallo aparecía sin ello en producción.
+
+`useSurfaceMotion` conserva ahora el último fotograma de salida. Al finalizar,
+cierra el dialog nativo y después ejecuta la única acción pendiente. Solo limpia
+la animación tras cerrar el elemento, durante el desmontaje. La entrada sigue
+limpiándose al llegar a su estado estable, que ya coincide con el estilo base.
+No se añadieron retardos de ocultación ni se alteró el estado de perfil.
+
+La prueba `tmp/verify-avatar-flicker.mjs` instrumenta únicamente el navegador
+aislado de pruebas: observa montajes, showModal, fases, cancelaciones, fotogramas
+y número de escrituras. No introduce logs en la aplicación. Para repetir contra
+el build, ejecutar build y preview, y definir SINUMO_PREVIEW_URL con la URL local.
+SINUMO_FLICKER_CONTEXT=onboarding permite probar la personalización inicial;
+sin esa variable se prueba la misma galería desde Mi perfil.
+
 ## Ajustar intensidad
 
 En `src/utils/surfaceMotion.js`:

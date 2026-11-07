@@ -8,9 +8,11 @@ SOS y Objetivos son pantallas provisionales; SOS no se presenta como urgencias.
 Gráficos muestra registros confirmados como texto, sin gráficas ficticias.
 Próximo módulo está deshabilitado; Tiempo sin fumar sigue por definir.
 
-La frase de NUMO procede de 15 mensajes fijos. `useHomeClock` mantiene el índice
-entre renderizados y secciones y lo cambia cada 900000 ms. Los relojes se limpian
-al desmontar. No se añadieron notificaciones ni animaciones de NUMO.
+La frase de NUMO procede del catálogo de 15 consejos provisionales. `useHomeClock`
+mantiene el índice entre renderizados y secciones y lo cambia cada 900000 ms.
+Sin etapa conocida rota solo consejos generales. El widget abre la lectura del
+ID que estaba visible. Los relojes se limpian al desmontar; no hay notificaciones.
+Consultar [NUMO y emociones](numo-emotions.md) para biblioteca, favoritos y ondas.
 
 ## Registro: un total por fecha
 
@@ -72,7 +74,7 @@ Se evaluó Dexie y se optó por IndexedDB nativo: la estructura actual requiere
 pocas operaciones y no justifica otra dependencia. Referencia de implementación:
 https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB
 
-Base `sinumo-local`, versión 1. Actualización aditiva: solo crea stores ausentes,
+Base `sinumo-local`, versión 3. Actualización aditiva: solo crea stores ausentes,
 sin clear, eliminación de registros ni reconstrucción de la base.
 
 | Store | Clave | Contenido |
@@ -85,6 +87,8 @@ sin clear, eliminación de registros ni reconstrucción de la base.
 | referencePeriods | id | cantidades y precios numéricos por período |
 | dailyRecords | date | total único, estado, cierre, referencia y metadatos opcionales |
 | episodes | id | reservado; vacío en esta versión |
+| favoriteTips | id | identificadores de consejos guardados, sin duplicados |
+| preferences | id | apariencia global y horario local, separados de los datos clínicos |
 
 `useSinumoStore` restaura el estado antes de decidir entre introducción, onboarding
 pendiente y Home. Un onboarding completado abre directamente Home al volver.

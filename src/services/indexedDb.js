@@ -1,6 +1,6 @@
 export const DATABASE_NAME = 'sinumo-local'
-export const DATABASE_VERSION = 1
-const stores = ['profile', 'clinical', 'consumption', 'referencePeriods', 'dailyRecords', 'episodes', 'onboarding', 'metadata']
+export const DATABASE_VERSION = 3
+const stores = ['profile', 'clinical', 'consumption', 'referencePeriods', 'dailyRecords', 'episodes', 'onboarding', 'metadata', 'favoriteTips', 'preferences']
 let connection
 
 function openDatabase() {
@@ -36,11 +36,11 @@ export async function loadLocalData() {
   const transaction = db.transaction(stores, 'readonly')
   const done = completedTransaction(transaction)
   const keys = ['profile', 'clinical', 'consumption', 'onboarding', 'metadata']
-  const values = await Promise.all([...keys.map(key => requestResult(transaction.objectStore(key).get('current'))), requestResult(transaction.objectStore('referencePeriods').getAll()), requestResult(transaction.objectStore('dailyRecords').getAll()), done])
-  const [profile, clinical, consumption, onboarding, metadata, periods, records] = values
+  const values = await Promise.all([...keys.map(key => requestResult(transaction.objectStore(key).get('current'))), requestResult(transaction.objectStore('referencePeriods').getAll()), requestResult(transaction.objectStore('dailyRecords').getAll()), requestResult(transaction.objectStore('favoriteTips').getAll()), requestResult(transaction.objectStore('preferences').get('current')), done])
+  const [profile, clinical, consumption, onboarding, metadata, periods, records, favorites, preferences] = values
   return {
     snapshot: onboarding ? { schemaVersion: 1, profile: profile?.value, clinical: clinical?.value, consumption: consumption?.value, onboarding: onboarding.value } : null,
-    metadata: metadata?.value ?? null, periods, records,
+    metadata: metadata?.value ?? null, periods, records, favorites: favorites.map(item => item.id), preferences: preferences?.value,
   }
 }
 
@@ -64,6 +64,24 @@ export async function saveDailyRecord(record) {
   const transaction = db.transaction('dailyRecords', 'readwrite')
   const done = completedTransaction(transaction)
   transaction.objectStore('dailyRecords').put(record)
+  await done
+}
+
+export async function saveFavoriteTip(id, selected) {
+  const db = await openDatabase()
+  const transaction = db.transaction('favoriteTips', 'readwrite')
+  const done = completedTransaction(transaction)
+  const store = transaction.objectStore('favoriteTips')
+  if (selected) store.put({ id })
+  else store.delete(id)
+  await done
+}
+
+export async function savePreferences(value) {
+  const db = await openDatabase()
+  const transaction = db.transaction('preferences', 'readwrite')
+  const done = completedTransaction(transaction)
+  transaction.objectStore('preferences').put({ id: 'current', value })
   await done
 }
 

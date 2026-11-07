@@ -1,4 +1,5 @@
 import { parseDateOnly, serializeDateOnly } from '../utils/dateOnly.js'
+import { getEmotion } from '../data/emotions.js'
 
 export const triggers = [
   ['stress', 'Estrés'], ['anxiety', 'Ansiedad o nerviosismo'], ['boredom', 'Aburrimiento'],
@@ -96,6 +97,7 @@ export function recordErrors(values, start, today) {
   if (integerAmount(values.total) === null) errors.total = 'Ingresa una cantidad entera de 0 o más.'
   if (values.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(values.time)) errors.time = 'Ingresa una hora válida.'
   if (values.trigger && !triggers.some(([key]) => key === values.trigger)) errors.trigger = 'Selecciona una opción válida.'
+  if (values.emotionId && !getEmotion(values.emotionId)) errors.emotionId = 'Selecciona una emoción disponible o deja el campo vacío.'
   return errors
 }
 
@@ -104,11 +106,14 @@ export function prepareDailyRecord(values, existing, periods, metadata, confirme
   if (Object.keys(recordErrors(values, metadata?.trackingStartedOn, today)).length) throw new Error('Revisa los campos del registro antes de guardar.')
   const total = integerAmount(values.total)
   return {
+    ...existing,
     date: values.date, total, mode: 'daily_total', status: confirmed ? 'confirmed' : 'pending', closed: confirmed,
     confirmedAt: confirmed ? now.toISOString() : null, updatedAt: now.toISOString(),
     referenceId: existing?.referenceId ?? referenceForDate(periods, values.date)?.id ?? null,
     time: total > 0 && values.time ? values.time : null,
     trigger: total > 0 && values.trigger ? values.trigger : null,
     triggerNote: total > 0 && values.trigger === 'other' ? String(values.triggerNote ?? '').trim().slice(0, 200) : '',
+    emotionId: values.emotionId === undefined ? existing?.emotionId ?? null : values.emotionId || null,
+    emotionScope: 'daily_general',
   }
 }

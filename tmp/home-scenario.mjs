@@ -22,7 +22,7 @@ export default async function verify({ assert, send, evaluate, waitFor, pause, w
   const firstPeriod=await evaluate(`new Promise(resolve=>{const r=indexedDB.open('sinumo-local');r.onsuccess=()=>{const db=r.result;const t=db.transaction('referencePeriods');t.objectStore('referencePeriods').getAll().onsuccess=e=>{resolve(e.target.result);db.close()}}})`)
   assert.equal(firstPeriod.length,1);assert.equal(firstPeriod[0].daily,10);assert.equal(firstPeriod[0].price,5000);assert.equal(firstPeriod[0].validFrom,today)
   // Solo datos ficticios en el perfil temporal del navegador de pruebas.
-  await evaluate(`new Promise((resolve,reject)=>{const r=indexedDB.open('sinumo-local',1);r.onsuccess=()=>{const db=r.result;const tx=db.transaction(['profile','clinical','consumption','onboarding','metadata','referencePeriods'],'readwrite');
+  await evaluate(`new Promise((resolve,reject)=>{const r=indexedDB.open('sinumo-local');r.onsuccess=()=>{const db=r.result;const tx=db.transaction(['profile','clinical','consumption','onboarding','metadata','referencePeriods'],'readwrite');
     tx.objectStore('profile').put({id:'current',value:{avatarId:'avatar_02',nickname:'Alex',gender:'otro'}});
     tx.objectStore('clinical').put({id:'current',value:{answers:{fagerstrom:{},richmond:{},readiness:{}},results:{fagerstrom:null,richmond:null},completed:{fagerstrom:false,richmond:false,readiness:false}}});
     tx.objectStore('consumption').put({id:'current',value:{values:{daily:'10',price:'5000',packSize:'20',startYear:'2000',stopped:'yes',quitDate:'2020-01-01'},completed:true}});

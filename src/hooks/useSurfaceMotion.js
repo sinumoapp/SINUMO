@@ -28,7 +28,14 @@ export default function useSurfaceMotion({ elementRef, contentRef, openerRef, in
     const play = (frames, duration, complete) => {
       const version = ++generation
       let finished = false
-      const finish = () => { if (!finished && !disposed && version === generation) { finished = true; cancel(); complete() } }
+      const finish = () => {
+        if (!finished && !disposed && version === generation) {
+          finished = true; clearTimeout(timer); timer = null
+          // Conservar el último fotograma hasta que el consumidor finalice:
+          // cancelar aquí revelaría el diálogo base (opacity: 1) antes del commit.
+          complete()
+        }
+      }
       // Fallback independiente de animation.finished: un fallo visual no bloquea el cierre.
       timer = setTimeout(finish, duration + 60)
       try {
@@ -38,11 +45,21 @@ export default function useSurfaceMotion({ elementRef, contentRef, openerRef, in
     }
     const ready = () => {
       if (disposed || closing) return
+      cancel() // El estado base coincide con el último fotograma de entrada.
       setPhase('open')
       const target = initialFocus.split(',').map(selector => element.querySelector(selector.trim())).find(Boolean) ?? element.querySelector('button')
       target?.focus({ preventScroll: true })
     }
-    const finishClose = () => { const action = pendingAction; pendingAction = null; action?.() }
+    const finishClose = () => {
+      if (disposed || phase === 'closed') return
+      clearTimeout(timer); timer = null
+      // Primero abandonar la capa modal manteniendo el fotograma de salida.
+      // React puede programar el desmontaje para después de este callback.
+      if (element.open) element.close()
+      setPhase('closed')
+      const action = pendingAction; pendingAction = null
+      action?.()
+    }
     const close = action => {
       if (disposed || closing) return
       closing = true; pendingAction = action
@@ -68,15 +85,16 @@ export default function useSurfaceMotion({ elementRef, contentRef, openerRef, in
     ], surfaceMotion.opening, ready)
     const changed = event => {
       if (!event.matches) return
-      cancel()
       if (closing) finishClose()
       else ready()
     }
     preference.addEventListener('change', changed)
     return () => {
-      disposed = true; pendingAction = null; cancel(); controller.current = null
+      disposed = true; pendingAction = null; controller.current = null
       preference.removeEventListener('change', changed)
-      element.close(); document.body.style.overflow = oldOverflow
+      if (element.open) element.close()
+      cancel()
+      document.body.style.overflow = oldOverflow
       // React restaura su selección al terminar la fase de mutaciones. Esperar
       // esa fase evita que reemplace el foco por el de una ventana anterior.
       queueMicrotask(() => {

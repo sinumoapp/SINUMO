@@ -45,7 +45,10 @@ export default function ProfileDrawer({ profile, onDismiss, onNavigate, openerRe
         <ProfileMenuItem icon="numo" label="NUMO" disabled />
         <ProfileMenuItem icon="calendar" label="CALENDARIO" onClick={() => close('calendar')} />
       </nav>
-      <div className="profile-drawer-settings"><ProfileMenuItem icon="settings" label="CONFIGURACIÓN" onClick={() => close('settings')} /></div>
+      <div className="profile-drawer-settings">
+        <ProfileMenuItem icon="accessibility" label="SINUMO Fácil" subtitle="Una experiencia más sencilla y guiada" featured onClick={() => close('easy')} />
+        <ProfileMenuItem icon="settings" label="CONFIGURACIÓN" onClick={() => close('settings')} />
+      </div>
     </div>
   </dialog>
 }

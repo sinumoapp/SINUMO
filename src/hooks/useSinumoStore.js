@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { createOnboardingState, onboardingReducer } from '../state/onboarding'
 import { createOnboardingSnapshot } from '../services/onboardingPersistence'
-import { clearSinumoTestData, loadLocalData, saveDailyRecord, saveOnboardingData } from '../services/indexedDb'
+import { clearSinumoTestData, loadLocalData, saveDailyRecord, saveOnboardingData, saveFavoriteTip, savePreferences } from '../services/indexedDb'
+import { normalizePreferences, preferenceErrors } from '../state/preferences'
+import { clearThemeCache } from '../services/themeCache'
+import { getNumoTip } from '../data/numoTips'
 import { normalizeProfile } from '../utils/profile'
 import { serializeDateOnly } from '../utils/dateOnly'
 import { createReferencePeriod, prepareDailyRecord } from '../state/tracking'
@@ -34,7 +37,7 @@ export default function useSinumoStore(onReady) {
   const [loadAttempt, setLoadAttempt] = useState(0)
   const [saveStatus, setSaveStatus] = useState('idle')
   const [saveError, setSaveError] = useState('')
-  const [data, setData] = useState({ metadata: null, periods: [], records: [] })
+  const [data, setData] = useState({ metadata: null, periods: [], records: [], favorites: [], preferences: normalizePreferences() })
   const [resetting, setResetting] = useState(false)
   const resetLock = useRef(false)
   const metadata = useRef(null), periods = useRef([]), queue = useRef(Promise.resolve()), pending = useRef(0)
@@ -68,7 +71,7 @@ export default function useSinumoStore(onReady) {
       const restored = restoreOnboarding(loaded.snapshot)
       const info = loaded.metadata ?? { profileCreatedAt: new Date().toISOString(), trackingStartedOn: null }
       metadata.current = info; periods.current = loaded.periods
-      setData({ metadata: info, periods: loaded.periods, records: loaded.records })
+      setData({ metadata: info, periods: loaded.periods, records: loaded.records, favorites: loaded.favorites, preferences: normalizePreferences(loaded.preferences) })
       dispatch({ type: 'restoreLocalState', value: restored })
       setReady(true); setLoadError(''); onReady(restored)
     }).catch(error => { if (active) setLoadError(error.message || 'No se pudieron leer tus datos locales.') })
@@ -102,6 +105,22 @@ export default function useSinumoStore(onReady) {
     return record
   }
   const guardedDispatch = useCallback(action => { if (!resetLock.current) dispatch(action) }, [])
+  const setPreferences = async value => {
+    const error = preferenceErrors(value)
+    if (error) throw new Error(error)
+    const preferences = normalizePreferences(value)
+    await enqueue(async () => {
+      await savePreferences(preferences)
+      setData(previous => ({ ...previous, preferences }))
+    }, 'preferences')
+  }
+  const setFavorite = async (id, selected) => {
+    if (!getNumoTip(id)) throw new Error('Este consejo no está disponible.')
+    await enqueue(async () => {
+      await saveFavoriteTip(id, selected)
+      setData(previous => ({ ...previous, favorites: selected ? [...new Set([...previous.favorites, id])] : previous.favorites.filter(item => item !== id) }))
+    }, `favorite:${id}`)
+  }
   const resetForDevelopment = import.meta.env.DEV ? async () => {
     if (resetLock.current) throw new Error('El restablecimiento ya está en curso.')
     if (!ready) throw new Error('Espera a que termine la lectura de los datos antes de restablecerlos.')
@@ -110,6 +129,7 @@ export default function useSinumoStore(onReady) {
       // Las escrituras previas terminan antes del borrado. No pueden repoblarlo después.
       await queue.current.catch(() => {})
       await clearSinumoTestData()
+      clearThemeCache()
       failures.current.clear()
       // App se remonta solo después de resolver esta promesa. El bloqueo continúa
       // hasta ese momento; ante un fallo se conserva el estado React existente.
@@ -119,6 +139,6 @@ export default function useSinumoStore(onReady) {
     }
   } : undefined
   return { state, dispatch: guardedDispatch, ready, loadError, retryLoad: () => setLoadAttempt(value => value + 1), data, saveRecord,
-    resetting, resetForDevelopment,
+    resetting, resetForDevelopment, setFavorite, setPreferences,
     saveStatus, saveError, retrySave: () => { for (const [key, failure] of failures.current) enqueue(failure.task, key).catch(() => {}) } }
 }

@@ -4,6 +4,8 @@ import MainMenu from './pages/MainMenu'
 import AccessPage from './pages/AccessPage'
 import Onboarding from './pages/Onboarding'
 import useSinumoStore from './hooks/useSinumoStore'
+import useTheme from './hooks/useTheme'
+import useAppAudio from './hooks/useAppAudio'
 import StorageNotice from './components/StorageNotice'
 import './styles/home.css'
 
@@ -18,6 +20,8 @@ function Application({ onReset }) {
   const [screen, setScreen] = useState('intro')
   const onReady = useCallback(saved => { if (saved.onboarding.completed || saved.page !== 'process') setScreen('enter') }, [])
   const storage = useSinumoStore(onReady)
+  useTheme(storage.ready ? storage.data.preferences : undefined)
+  useAppAudio(storage.ready ? storage.data.preferences : undefined)
   const { state: onboarding, dispatch } = storage
   const finishIntro = useCallback(() => setScreen('menu'), [])
   const navigate = (destination) => {
