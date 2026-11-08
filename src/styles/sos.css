@@ -1,0 +1,34 @@
+.sos-transition { --sos-background:#cadfdc; position:fixed; z-index:120; inset:0; overflow:clip; contain:layout paint; pointer-events:auto; background:transparent; animation:sos-sage 800ms linear both; }
+.sos-wave { position:absolute; left:var(--sos-x); top:var(--sos-y); width:300vmax; height:300vmax; margin:-150vmax; border-radius:50%; background:#d65a5d; box-shadow:0 0 24px 18px #df747466; opacity:0; transform:scale(0); animation:sos-wave 530ms var(--wave-delay) cubic-bezier(.2,.6,.25,1) both; }
+@keyframes sos-wave { 0% { transform:scale(0); opacity:0; } 15% { opacity:var(--wave-opacity); } 70% { opacity:var(--wave-opacity); } 100% { transform:scale(1); opacity:0; } }
+@keyframes sos-sage { 0%,25% { background:transparent; } 90%,100% { background:var(--sos-background,#cadfdc); } }
+.sos-experience { --sos-background:#cadfdc; --sos-ink:#315c62; --sos-secondary:#456b6c; --sos-accent:#87b4ae; position:fixed; z-index:120; inset:0; height:100dvh; overflow:auto; overscroll-behavior:contain; padding:max(70px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left)); display:grid; place-items:center; background:var(--sos-background); color:var(--sos-ink); text-align:center; }
+:root[data-theme='dark'] :is(.sos-experience,.sos-transition) { --sos-background:#1d3337; --sos-ink:#daebe7; --sos-secondary:#b0cfca; --sos-accent:#538c85; }
+.sos-close { position:fixed; z-index:122; top:max(12px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); width:44px; height:44px; border:0; border-radius:50%; background:transparent; color:var(--sos-ink,#315c62); font-size:27px; line-height:1; }
+.sos-close--entering { background:#cadfdcdd; }
+.sos-experience :is(button,input):focus-visible,.sos-close:focus-visible { outline:3px solid currentColor; outline-offset:4px; }
+.sos-experience h1 { color:var(--sos-ink); font-size:clamp(28px,7vw,46px); font-weight:900; line-height:1.35; margin:0; }
+.sos-experience .sos-phrase { font-size:clamp(36px,10vw,64px); }
+.sos-phrase--entering { animation:sos-phrase-in var(--phase-duration) ease both; }
+.sos-phrase--leaving { animation:sos-phrase-out var(--phase-duration) ease both; }
+@keyframes sos-phrase-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+@keyframes sos-phrase-out { from { opacity:1; transform:translateY(0); } to { opacity:0; transform:translateY(-8px); } }
+.sos-breathing { width:min(100%,520px); display:grid; justify-items:center; gap:16px; }
+.sos-cycle { margin:0; font-size:14px; color:var(--sos-secondary); }
+.sos-lung-space { width:min(52vw,240px); height:min(48vw,220px); display:grid; place-items:center; margin:12px 0; }
+.sos-lungs { width:100%; height:100%; transform-origin:center; color:var(--sos-ink); }
+.sos-lungs--inhale { animation:sos-inhale var(--breath-duration) ease-in-out both; }
+.sos-lungs--pause { transform:scale(1.2); }
+.sos-lungs--exhale { animation:sos-exhale var(--breath-duration) ease-in-out both; }
+@keyframes sos-inhale { from { transform:scale(1); } to { transform:scale(1.2); } }
+@keyframes sos-exhale { from { transform:scale(1.2); } to { transform:scale(1); } }
+.sos-pause-control { display:flex; align-items:center; gap:10px; min-height:44px; font-weight:800; }
+.sos-pause-control input { width:22px; height:22px; accent-color:var(--sos-ink); }
+.sos-comfort,.sos-demo { margin:0; max-width:42ch; line-height:1.5; color:var(--sos-secondary); }
+.sos-demo { font-size:13px; }
+.sos-completed { display:grid; gap:28px; justify-items:center; width:min(100%,520px); }
+.sos-completed button { min-height:52px; border:0; border-radius:30px; padding:14px 28px; background:var(--sos-ink); color:var(--sos-background); font:inherit; font-weight:900; }
+.sos-experience[data-paused='true'] :is(.sos-phrase,.sos-lungs) { animation-play-state:paused; }
+@media(prefers-reduced-motion:reduce) { .sos-wave { display:none; } .sos-transition { animation:none; background:var(--sos-background,#cadfdc); } .sos-phrase,.sos-lungs { animation:none; transform:none; } }
+
+.home-screen[hidden] { display:none; }

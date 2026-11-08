@@ -1,3 +1,4 @@
+import AchievementLab from './AchievementLab'
 import { useEffect, useReducer, useRef, useState } from 'react'
 import Onboarding from '../../pages/Onboarding'
 import { createOnboardingState } from '../../state/onboarding'
@@ -45,6 +46,7 @@ function DeveloperDialog({ storage, previewing, onDismiss, onPreview, onReset })
         <p><strong>Vista actual: {previewing ? 'solo memoria (previsualización).' : 'aplicación real, con guardado automático.'}</strong></p>
         <p>Onboarding real: {storage.state.onboarding.completed ? 'completado' : 'sin completar'}. Previsualizar no cambia este indicador.</p>
       </section>
+      <AchievementLab realCelebrationActive={storage.achievementQueue.length > 0}/>
       <section><h3>Previsualizar sin guardar</h3><p>Las respuestas y el perfil se copian a una sesión en memoria. Puedes probar los formularios; sus cambios se descartan al salir. No se aplican a los datos guardados.</p>
         <button type="button" disabled={!storage.ready} onClick={() => onPreview('process', true)}>Repetir onboarding</button>
         <label htmlFor="dev-page">Ir a una pantalla</label>

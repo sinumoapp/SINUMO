@@ -81,16 +81,11 @@
 .home-bottom-nav--collapsed .home-nav-label { opacity: 0; }
 .home-bottom-nav--collapsed .home-sos-circle { opacity: var(--nav-collapsed-sos-opacity); pointer-events: auto; }
 .home-bottom-nav:focus-visible { outline: 3px solid #7535c5; outline-offset: 3px; }
-.sos-transition { position: fixed; z-index: 25; inset: 0; pointer-events: none; --sos-radial-color: #bd3c8238; --sos-particle-color: #d8609f; }
-.sos-radial { position: absolute; left: calc(var(--sos-x) - 150vmax); top: calc(var(--sos-y) - 150vmax); width: 300vmax; height: 300vmax; border-radius: 50%; background: var(--sos-radial-color); animation: sos-radial var(--sos-duration) ease-out both; }
-.sos-particle { position: absolute; left: calc(var(--sos-x) - 4px); top: calc(var(--sos-y) - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--sos-particle-color); animation: sos-particle var(--sos-duration) ease-out both; }
 .home-bottom-nav--sos-active .home-sos-circle { animation: sos-button var(--sos-duration) ease-in-out both; }
 @keyframes drawer-enter { from { transform: translateX(100%); } to { transform: translateX(0); } }
 @keyframes drawer-exit { to { transform: translateX(100%); } }
 @keyframes drawer-backdrop-in { from { background: #30203b00; } }
 @keyframes drawer-backdrop-out { to { background: #30203b00; } }
-@keyframes sos-radial { 0% { transform: scale(0); opacity: 0; } 20% { opacity: 1; } 75% { transform: scale(1); opacity: .8; } 100% { transform: scale(1); opacity: 0; } }
-@keyframes sos-particle { from { transform: rotate(var(--particle-angle)) translateX(20px) scale(.5); opacity: 0; } 25% { opacity: 1; } to { transform: rotate(var(--particle-angle)) translateX(86px) scale(0); opacity: 0; } }
 @keyframes sos-button { 40% { transform: scale(1.08); } 100% { transform: scale(1); } }
 @media (max-width: 480px) { .home-sos-circle { width: 66px; height: 66px; margin-top: -18px; } .home-bottom-nav { min-height: 100px; } .home-nav-icon { width: 52px; height: 52px; } }
 @media (max-width: 340px) {

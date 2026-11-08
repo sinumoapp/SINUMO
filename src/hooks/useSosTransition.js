@@ -1,25 +1,47 @@
 import { useEffect, useRef, useState } from 'react'
+import { createSosProcess, idleSos } from '../state/sosProcess'
+export { SOS_DURATION } from '../state/sosProcess'
 
-export const SOS_DURATION = 500
-
-export default function useSosTransition(onComplete) {
-  const [effect, setEffect] = useState(null)
-  const timer = useRef(null), running = useRef(false)
-  useEffect(() => () => { clearTimeout(timer.current); running.current = false }, [])
-  const start = event => {
-    if (running.current) return
-    running.current = true
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      onComplete()
-      timer.current = setTimeout(() => { running.current = false }, 0)
-      return
+export default function useSosTransition() {
+  const [state, setState] = useState(idleSos)
+  const [controller] = useState(() => createSosProcess(setState))
+  const session = useRef(null)
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const visibility = () => controller.setPaused(document.hidden)
+    const reduced = event => controller.setReducedMotion(event.matches)
+    const back = () => { if (session.current) controller.stop() }
+    document.addEventListener('visibilitychange', visibility)
+    preference.addEventListener('change', reduced)
+    window.addEventListener('popstate', back)
+    return () => {
+      controller.dispose()
+      document.removeEventListener('visibilitychange', visibility)
+      preference.removeEventListener('change', reduced)
+      window.removeEventListener('popstate', back)
     }
-    const bounds = event.currentTarget.getBoundingClientRect()
-    setEffect({ x: bounds.left + bounds.width / 2, y: Math.min(window.innerHeight - 24, bounds.top + bounds.height / 2) })
-    // El temporizador garantiza el acceso aunque no se ejecute la animación CSS.
-    timer.current = setTimeout(() => {
-      setEffect(null); running.current = false; onComplete()
-    }, SOS_DURATION)
+  }, [controller])
+  useEffect(() => {
+    if (state.phase !== 'idle' || !session.current) return
+    const previous = session.current
+    session.current = null
+    const frame = requestAnimationFrame(() => {
+      window.scrollTo({ top: previous.scroll, behavior: 'instant' })
+      document.querySelector('.home-nav-sos')?.focus({ preventScroll: true })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [state.phase])
+  const start = event => {
+    const bounds = (event.currentTarget.querySelector('.home-sos-circle') ?? event.currentTarget).getBoundingClientRect()
+    const origin = { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 }
+    if (!controller.start(origin, window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return
+    const id = `sinumo-sos:${Date.now()}`
+    session.current = { id, scroll: window.scrollY }
+    history.pushState({ ...history.state, sinumoSos: id }, '')
   }
-  return { effect, start, active: Boolean(effect) }
+  const exit = () => {
+    if (session.current && history.state?.sinumoSos === session.current.id) history.back()
+    controller.stop()
+  }
+  return { ...state, start, exit, active: state.phase !== 'idle', setSkipPause: controller.setSkipPause }
 }

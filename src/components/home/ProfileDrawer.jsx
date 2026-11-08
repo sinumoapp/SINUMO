@@ -5,7 +5,7 @@ import useReducedMotion from '../../hooks/useReducedMotion'
 
 const DRAWER_DURATION = 280
 
-export default function ProfileDrawer({ profile, onDismiss, onNavigate, openerRef }) {
+export default function ProfileDrawer({ profile, onDismiss, onNavigate, openerRef, children, notifications = false }) {
   const dialog = useRef(null), timer = useRef(null), closing = useRef(false)
   const [leaving, setLeaving] = useState(false)
   const reduced = useReducedMotion()
@@ -21,21 +21,24 @@ export default function ProfileDrawer({ profile, onDismiss, onNavigate, openerRe
       if (opener?.isConnected) opener.focus({ preventScroll: true })
     }
   }, [openerRef])
-  const close = destination => {
+  const close = (destination, achievementId) => {
     if (closing.current) return
     closing.current = true
     setLeaving(true)
-    const finish = () => { onDismiss(); if (destination) onNavigate(destination) }
+    const finish = () => { onDismiss(); if (destination) onNavigate(destination, achievementId) }
     if (reduced) finish()
     else timer.current = setTimeout(finish, DRAWER_DURATION)
   }
-  return <dialog ref={dialog} className={`profile-drawer${leaving ? ' profile-drawer--leaving' : ''}`} style={{ '--drawer-duration': `${DRAWER_DURATION}ms` }} aria-labelledby="profile-drawer-title"
+  return <dialog ref={dialog} className={`profile-drawer${notifications ? ' notifications-drawer' : ''}${leaving ? ' profile-drawer--leaving' : ''}`} style={{ '--drawer-duration': `${DRAWER_DURATION}ms` }} aria-labelledby={notifications ? "notifications-title" : "profile-drawer-title"}
     onCancel={event => { event.preventDefault(); close() }} onClick={event => {
       const bounds = event.currentTarget.getBoundingClientRect()
       if (event.target === event.currentTarget && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) close()
     }}>
     <div className="profile-drawer-content">
-      <button className="profile-drawer-close" type="button" aria-label="Cerrar menú de perfil" onClick={() => close()}>×</button>
+      <button className="profile-drawer-close" type="button" aria-label={notifications ? "Cerrar notificaciones" : "Cerrar menú de perfil"} onClick={() => close()}>×</button>
+      {/* The render callback only installs close as an event handler; it never reads refs. */}
+      {/* eslint-disable-next-line react-hooks/refs */}
+      {notifications ? children({ close }) : <>
       <button type="button" className="profile-drawer-heading" onClick={() => close('profile')}>
         <Avatar avatarId={profile.avatarId} /><span><strong>{profile.nickname || 'Tu espacio SINUMO'}</strong><span id="profile-drawer-title">MI PERFIL</span></span>
       </button>
@@ -49,6 +52,7 @@ export default function ProfileDrawer({ profile, onDismiss, onNavigate, openerRe
         <ProfileMenuItem icon="accessibility" label="SINUMO Fácil" subtitle="Una experiencia más sencilla y guiada" featured onClick={() => close('easy')} />
         <ProfileMenuItem icon="settings" label="CONFIGURACIÓN" onClick={() => close('settings')} />
       </div>
+    </>}
     </div>
   </dialog>
 }

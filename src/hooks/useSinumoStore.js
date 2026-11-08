@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { createOnboardingState, onboardingReducer } from '../state/onboarding'
 import { createOnboardingSnapshot } from '../services/onboardingPersistence'
-import { clearSinumoTestData, loadLocalData, saveDailyRecord, saveOnboardingData, saveFavoriteTip, savePreferences } from '../services/indexedDb'
+import { clearSinumoTestData, loadLocalData, saveDailyRecord, saveOnboardingData, saveFavoriteTip, savePreferences, unlockAchievement, markNotificationRead, clearNotifications, saveTipOpenedEvidence } from '../services/indexedDb'
+import { evaluateAchievements } from '../state/achievements'
 import { normalizePreferences, preferenceErrors } from '../state/preferences'
 import { clearThemeCache } from '../services/themeCache'
 import { getNumoTip } from '../data/numoTips'
@@ -37,7 +38,8 @@ export default function useSinumoStore(onReady) {
   const [loadAttempt, setLoadAttempt] = useState(0)
   const [saveStatus, setSaveStatus] = useState('idle')
   const [saveError, setSaveError] = useState('')
-  const [data, setData] = useState({ metadata: null, periods: [], records: [], favorites: [], preferences: normalizePreferences() })
+  const [data, setData] = useState({ metadata: null, periods: [], records: [], favorites: [], preferences: normalizePreferences(), achievements: [], notifications: [] })
+  const [achievementQueue, setAchievementQueue] = useState([])
   const [resetting, setResetting] = useState(false)
   const resetLock = useRef(false)
   const metadata = useRef(null), periods = useRef([]), queue = useRef(Promise.resolve()), pending = useRef(0)
@@ -64,6 +66,19 @@ export default function useSinumoStore(onReady) {
     return promise
   }, [])
 
+  const reconcileAchievements = useCallback(async (liveIds = []) => {
+    const persisted = await loadLocalData()
+    const existing = new Set(persisted.achievements.map(item => item.achievementId))
+    for (const candidate of evaluateAchievements(persisted)) {
+      if (existing.has(candidate.achievementId)) continue
+      const knownDate = candidate.occurredAt ?? (liveIds.includes(candidate.achievementId) ? new Date().toISOString() : null)
+      const result = await unlockAchievement(candidate.achievementId, knownDate ?? new Date().toISOString(), { dateKind: knownDate ? 'obtained' : 'recognized' })
+      if (!result) continue
+      setData(previous => ({ ...previous, achievements: [...previous.achievements.filter(item => item.id !== result.achievement.id), result.achievement], notifications: [result.notification, ...previous.notifications.filter(item => item.id !== result.notification.id)] }))
+      setAchievementQueue(previous => [...previous, result.notification])
+    }
+  }, [])
+
   useEffect(() => {
     let active = true
     loadLocalData().then(loaded => {
@@ -71,7 +86,7 @@ export default function useSinumoStore(onReady) {
       const restored = restoreOnboarding(loaded.snapshot)
       const info = loaded.metadata ?? { profileCreatedAt: new Date().toISOString(), trackingStartedOn: null }
       metadata.current = info; periods.current = loaded.periods
-      setData({ metadata: info, periods: loaded.periods, records: loaded.records, favorites: loaded.favorites, preferences: normalizePreferences(loaded.preferences) })
+      setData({ metadata: info, periods: loaded.periods, records: loaded.records, favorites: loaded.favorites, preferences: normalizePreferences(loaded.preferences), achievements: loaded.achievements, notifications: loaded.notifications })
       dispatch({ type: 'restoreLocalState', value: restored })
       setReady(true); setLoadError(''); onReady(restored)
     }).catch(error => { if (active) setLoadError(error.message || 'No se pudieron leer tus datos locales.') })
@@ -90,10 +105,11 @@ export default function useSinumoStore(onReady) {
         if (!references.length) references = [createReferencePeriod(state.consumption, start)]
       }
       await saveOnboardingData(snapshot, info, references)
+      await reconcileAchievements()
       metadata.current = info; periods.current = references
       setData(previous => ({ ...previous, metadata: info, periods: references }))
     }).catch(() => {})
-  }, [state, ready, enqueue, resetting])
+  }, [state, ready, enqueue, resetting, reconcileAchievements])
 
   const saveRecord = async (values, confirmed) => {
     const existing = data.records.find(record => record.date === values.date)
@@ -101,6 +117,7 @@ export default function useSinumoStore(onReady) {
     await enqueue(async () => {
       await saveDailyRecord(record)
       setData(previous => ({ ...previous, records: [...previous.records.filter(item => item.date !== record.date), record].sort((a, b) => b.date.localeCompare(a.date)) }))
+      await reconcileAchievements(['first-consumption-log', 'first-emotion-log', 'seven-recorded-days'])
     }, `daily:${record.date}`)
     return record
   }
@@ -119,7 +136,15 @@ export default function useSinumoStore(onReady) {
     await enqueue(async () => {
       await saveFavoriteTip(id, selected)
       setData(previous => ({ ...previous, favorites: selected ? [...new Set([...previous.favorites, id])] : previous.favorites.filter(item => item !== id) }))
+      await reconcileAchievements(selected ? ['first-numo-favorite'] : [])
     }, `favorite:${id}`)
+  }
+  const openNumoTip = id => {
+    if (!getNumoTip(id)) return Promise.resolve()
+    return enqueue(async () => {
+      await saveTipOpenedEvidence(id)
+      await reconcileAchievements()
+    }, 'numo:first-open')
   }
   const resetForDevelopment = import.meta.env.DEV ? async () => {
     if (resetLock.current) throw new Error('El restablecimiento ya está en curso.')
@@ -139,6 +164,15 @@ export default function useSinumoStore(onReady) {
     }
   } : undefined
   return { state, dispatch: guardedDispatch, ready, loadError, retryLoad: () => setLoadAttempt(value => value + 1), data, saveRecord,
-    resetting, resetForDevelopment, setFavorite, setPreferences,
+    resetting, resetForDevelopment, setFavorite, setPreferences, achievementQueue, openNumoTip,
+    dismissAchievement: () => setAchievementQueue(previous => previous.slice(1)),
+    readNotification: id => enqueue(async () => {
+      await markNotificationRead(id)
+      setData(previous => ({ ...previous, notifications: previous.notifications.map(item => item.id === id ? { ...item, readAt: item.readAt ?? new Date().toISOString() } : item) }))
+    }, `notification:${id}`),
+    deleteNotifications: () => enqueue(async () => {
+      await clearNotifications()
+      setData(previous => ({ ...previous, notifications: [] }))
+    }, 'notifications'),
     saveStatus, saveError, retrySave: () => { for (const [key, failure] of failures.current) enqueue(failure.task, key).catch(() => {}) } }
 }

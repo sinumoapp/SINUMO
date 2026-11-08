@@ -1,3 +1,5 @@
+import AchievementToast from './components/home/AchievementToast'
+import './styles/achievements.css'
 import { lazy, Suspense, useCallback, useState } from 'react'
 import Intro from './components/Intro'
 import MainMenu from './pages/MainMenu'
@@ -34,5 +36,6 @@ function Application({ onReset }) {
   else if (screen === 'enter') content = <>{onboarding.page !== 'dashboard' && <StorageNotice storage={storage} />}<Onboarding state={onboarding} dispatch={dispatch} storage={storage} onMenu={() => setScreen('menu')} /></>
   else if (screen !== 'menu') content = <AccessPage mode={screen} onBack={() => setScreen('menu')} />
   else content = <MainMenu onNavigate={navigate} />
+  content = <>{content}{storage.achievementQueue[0] && <AchievementToast key={storage.achievementQueue[0].id} notification={storage.achievementQueue[0]} onDismiss={storage.dismissAchievement}/>}</>
   return import.meta.env.DEV ? <Suspense fallback={content}><DevelopmentTools storage={storage} onReset={onReset}>{content}</DevelopmentTools></Suspense> : content
 }

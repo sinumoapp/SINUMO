@@ -1,6 +1,7 @@
+import { achievementDefinitions } from '../data/achievements.js'
 export const DATABASE_NAME = 'sinumo-local'
-export const DATABASE_VERSION = 3
-const stores = ['profile', 'clinical', 'consumption', 'referencePeriods', 'dailyRecords', 'episodes', 'onboarding', 'metadata', 'favoriteTips', 'preferences']
+export const DATABASE_VERSION = 4
+const stores = ['profile', 'clinical', 'consumption', 'referencePeriods', 'dailyRecords', 'episodes', 'onboarding', 'metadata', 'favoriteTips', 'preferences', 'achievements', 'notifications', 'notificationEvents']
 let connection
 
 function openDatabase() {
@@ -36,11 +37,11 @@ export async function loadLocalData() {
   const transaction = db.transaction(stores, 'readonly')
   const done = completedTransaction(transaction)
   const keys = ['profile', 'clinical', 'consumption', 'onboarding', 'metadata']
-  const values = await Promise.all([...keys.map(key => requestResult(transaction.objectStore(key).get('current'))), requestResult(transaction.objectStore('referencePeriods').getAll()), requestResult(transaction.objectStore('dailyRecords').getAll()), requestResult(transaction.objectStore('favoriteTips').getAll()), requestResult(transaction.objectStore('preferences').get('current')), done])
-  const [profile, clinical, consumption, onboarding, metadata, periods, records, favorites, preferences] = values
+  const values = await Promise.all([...keys.map(key => requestResult(transaction.objectStore(key).get('current'))), requestResult(transaction.objectStore('referencePeriods').getAll()), requestResult(transaction.objectStore('dailyRecords').getAll()), requestResult(transaction.objectStore('favoriteTips').getAll()), requestResult(transaction.objectStore('preferences').get('current')), requestResult(transaction.objectStore('achievements').getAll()), requestResult(transaction.objectStore('notifications').getAll()), requestResult(transaction.objectStore('metadata').get('achievementEvidence')), done])
+  const [profile, clinical, consumption, onboarding, metadata, periods, records, favorites, preferences, achievements, notifications, evidence] = values
   return {
     snapshot: onboarding ? { schemaVersion: 1, profile: profile?.value, clinical: clinical?.value, consumption: consumption?.value, onboarding: onboarding.value } : null,
-    metadata: metadata?.value ?? null, periods, records, favorites: favorites.map(item => item.id), preferences: preferences?.value,
+    metadata: metadata?.value ?? null, periods, records, favorites: favorites.map(item => item.id), preferences: preferences?.value, achievements, notifications, achievementEvidence: evidence?.value,
   }
 }
 
@@ -100,4 +101,76 @@ export async function clearSinumoTestData() {
     await done.catch(() => {})
     throw error
   }
+}
+
+// All deduplication checks and writes share a readwrite transaction, including across tabs.
+export async function unlockAchievement(achievementId, unlockedAt = new Date().toISOString(), { dateKind = 'obtained' } = {}) {
+  const definition = achievementDefinitions.find(item => item.id === achievementId)
+  if (!definition) throw new Error('Logro desconocido.')
+  const db = await openDatabase()
+  const transaction = db.transaction(['achievements', 'notifications', 'notificationEvents'], 'readwrite')
+  const done = completedTransaction(transaction)
+  let result = null
+  const store = transaction.objectStore('achievements')
+  const request = store.get(achievementId)
+  request.onsuccess = () => {
+    if (request.result) return
+    const achievement = { id: achievementId, achievementId, unlockedAt, unlocked: true, dateKind, occurredAt: dateKind === 'obtained' ? unlockedAt : null, recognizedAt: new Date().toISOString() }
+    const eventKey = `achievement:${achievementId}`
+    const notification = { id: eventKey, eventKey, type: 'achievement', achievementId, title: definition.title, message: definition.description, createdAt: new Date().toISOString(), readAt: null }
+    store.add(achievement)
+    addNotificationEvent(transaction, notification)
+    result = { achievement, notification }
+  }
+  await done
+  return result
+}
+
+export async function saveTipOpenedEvidence(tipId) {
+  const db = await openDatabase()
+  const transaction = db.transaction('metadata', 'readwrite')
+  const done = completedTransaction(transaction)
+  const store = transaction.objectStore('metadata'), request = store.get('achievementEvidence')
+  request.onsuccess = () => {
+    if (!request.result?.value?.firstTipOpenedAt) store.put({ id: 'achievementEvidence', value: { firstTipId: tipId, firstTipOpenedAt: new Date().toISOString() } })
+  }
+  await done
+}
+
+export async function markNotificationRead(id) {
+  const db = await openDatabase()
+  const transaction = db.transaction('notifications', 'readwrite')
+  const done = completedTransaction(transaction)
+  const store = transaction.objectStore('notifications'), request = store.get(id)
+  request.onsuccess = () => { if (request.result && !request.result.readAt) store.put({ ...request.result, readAt: new Date().toISOString() }) }
+  await done
+}
+
+export async function clearNotifications() {
+  const db = await openDatabase()
+  const transaction = db.transaction('notifications', 'readwrite')
+  const done = completedTransaction(transaction)
+  transaction.objectStore('notifications').clear()
+  await done
+}
+
+function addNotificationEvent(transaction, notification) {
+  const events = transaction.objectStore('notificationEvents')
+  const request = events.get(notification.eventKey)
+  request.onsuccess = () => {
+    if (request.result) return
+    transaction.objectStore('notifications').put(notification)
+    events.add({ id: notification.eventKey })
+  }
+}
+
+// Entry point for future internal module/activity events. No rules or network calls.
+export async function createInternalNotification({ eventKey, type, title, message, achievementId }) {
+  if (!eventKey || !type || !title || !message) throw new Error('Notificación incompleta.')
+  const notification = { id: eventKey, eventKey, type, title, message, achievementId, createdAt: new Date().toISOString(), readAt: null }
+  const db = await openDatabase()
+  const transaction = db.transaction(['notifications', 'notificationEvents'], 'readwrite')
+  const done = completedTransaction(transaction)
+  addNotificationEvent(transaction, notification)
+  await done
 }

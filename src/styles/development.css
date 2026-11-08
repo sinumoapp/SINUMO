@@ -20,3 +20,15 @@
 .dev-preview-banner p { font-size: 14px; margin: 8px 0; }
 .dev-tools-trigger:focus-visible, .dev-dialog button:focus-visible, .dev-dialog select:focus-visible, .dev-dialog input:focus-visible, .dev-preview-banner button:focus-visible { outline: 3px solid #7535c5; outline-offset: 3px; }
 @media (max-width: 340px) { .dev-dialog { padding: 18px 14px; } .dev-dialog section { padding: 14px 12px; } }
+.achievement-lab-stage { position:relative; min-height:250px; overflow:hidden; border:1px dashed var(--border); border-radius:20px; }
+.achievement-lab-medals { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.achievement-lab-medals button { padding:6px; }
+.achievement-lab-medals .achievement-medal { width:64px; max-width:100%; }
+.achievement-lab-medals button[aria-pressed='true'] { outline:3px solid var(--accent); }
+.dev-dialog .achievement-toast button { padding:0; min-height:36px; font-size:24px; }
+.dev-dialog .achievement-toast p { font-size:14px; line-height:1.4; }
+.dev-dialog .achievement-toast h2 { color:var(--heading); font-size:20px; }
+:root[data-theme='dark'] .dev-dialog { background:var(--surface); color:var(--text); }
+:root[data-theme='dark'] .dev-dialog :is(h2,h3) { color:var(--heading); }
+:root[data-theme='dark'] .dev-dialog section { background:var(--input-background); }
+:root[data-theme='dark'] .dev-dialog :is(button,select) { background:var(--surface-soft); color:var(--heading); border-color:var(--border); }
