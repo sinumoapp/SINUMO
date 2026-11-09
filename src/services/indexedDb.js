@@ -1,3 +1,5 @@
+import { reductionStreak } from '../state/tracking.js'
+import { serializeDateOnly } from '../utils/dateOnly.js'
 import { achievementDefinitions } from '../data/achievements.js'
 export const DATABASE_NAME = 'sinumo-local'
 export const DATABASE_VERSION = 4
@@ -62,10 +64,27 @@ export async function saveOnboardingData(snapshot, metadata, periods) {
 
 export async function saveDailyRecord(record) {
   const db = await openDatabase()
-  const transaction = db.transaction('dailyRecords', 'readwrite')
+  const transaction = db.transaction(['dailyRecords', 'referencePeriods', 'metadata'], 'readwrite')
   const done = completedTransaction(transaction)
-  transaction.objectStore('dailyRecords').put(record)
+  const recordsStore = transaction.objectStore('dailyRecords')
+  // Read and compare inside the write transaction: queued saves and other tabs
+  // always compare against the actual persisted value, never a React snapshot.
+  const recordsRequest = recordsStore.getAll()
+  const periodsRequest = transaction.objectStore('referencePeriods').getAll()
+  const metadataRequest = transaction.objectStore('metadata').get('current')
+  let increase = null
+  metadataRequest.onsuccess = () => {
+    const records = recordsRequest.result
+    const periods = periodsRequest.result
+    const start = metadataRequest.result?.value?.trackingStartedOn
+    const today = serializeDateOnly(new Date())
+    const before = reductionStreak(records, periods, start, today).count
+    const after = reductionStreak([...records.filter(item => item.date !== record.date), record], periods, start, today).count
+    recordsStore.put(record)
+    if (after > before) increase = { key: crypto.randomUUID(), count: after }
+  }
   await done
+  return increase
 }
 
 export async function saveFavoriteTip(id, selected) {

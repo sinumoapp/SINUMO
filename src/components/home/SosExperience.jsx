@@ -13,7 +13,7 @@ export default function SosExperience({ process }) {
     close.current?.focus({ preventScroll: true })
     return () => { document.body.style.overflow = overflow; delete document.body.dataset.sosActive }
   }, [])
-  return <main className="sos-experience" data-phase={process.phase} data-paused={process.paused} aria-label="SOS: demostración visual de un momento de calma" onKeyDown={event => { if (event.key === 'Escape') process.exit() }}>
+  return <main className="sos-experience" data-phase={process.phase} data-paused={process.paused} aria-label="SOS: un momento de calma" onKeyDown={event => { if (event.key === 'Escape') process.exit() }}>
     <button ref={close} type="button" className="sos-close" aria-label="Salir de SOS" onClick={process.exit}>×</button>
     {process.phase === 'phrases' && <h1 key={process.phraseIndex} className={`sos-phrase sos-phrase--${process.phraseStep}`} style={{ '--phase-duration': `${process.duration}ms` }} aria-live="polite">{SOS_PHRASES[process.phraseIndex]}</h1>}
     {process.phase === 'breathing' && <div className="sos-breathing">
@@ -28,6 +28,6 @@ export default function SosExperience({ process }) {
       <p className="sos-comfort">Respira a tu propio ritmo. Puedes omitir la pausa o salir en cualquier momento.</p>
       <p className="sos-demo">Demostración visual provisional. No es una pauta clínica validada ni sustituye atención médica o de urgencia.</p>
     </div>}
-    {process.phase === 'completed' && <div className="sos-completed"><h1>Has terminado este momento de calma.</h1><button type="button" onClick={process.exit}>Volver a SINUMO</button><p className="sos-demo">Demostración visual provisional.</p></div>}
+    {process.phase === 'completed' && <div className="sos-completed"><h1>Has terminado este momento de calma.</h1><button type="button" onClick={process.exit}>Volver a SINUMO</button></div>}
   </main>
 }

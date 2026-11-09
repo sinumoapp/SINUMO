@@ -111,8 +111,8 @@ export function prepareDailyRecord(values, existing, periods, metadata, confirme
     confirmedAt: confirmed ? now.toISOString() : null, updatedAt: now.toISOString(),
     referenceId: existing?.referenceId ?? referenceForDate(periods, values.date)?.id ?? null,
     time: total > 0 && values.time ? values.time : null,
-    trigger: total > 0 && values.trigger ? values.trigger : null,
-    triggerNote: total > 0 && values.trigger === 'other' ? String(values.triggerNote ?? '').trim().slice(0, 200) : '',
+    trigger: values.trigger === undefined ? existing?.trigger ?? null : total > 0 && values.trigger ? values.trigger : null,
+    triggerNote: values.trigger === undefined && values.triggerNote === undefined ? existing?.triggerNote ?? '' : total > 0 && values.trigger === 'other' ? String(values.triggerNote ?? '').trim().slice(0, 200) : '',
     emotionId: values.emotionId === undefined ? existing?.emotionId ?? null : values.emotionId || null,
     emotionScope: 'daily_general',
   }

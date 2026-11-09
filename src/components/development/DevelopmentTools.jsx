@@ -1,11 +1,16 @@
 import AchievementLab from './AchievementLab'
-import { useEffect, useReducer, useRef, useState } from 'react'
+import StreakLab from './StreakLab'
+import HistoricalRecordsLab from './HistoricalRecordsLab'
+import { historicalDataset } from './historicalRecords'
+import { ProgressPreviewContext } from '../../state/progressPreviewContext'
+import { serializeDateOnly } from '../../utils/dateOnly'
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import Onboarding from '../../pages/Onboarding'
 import { createOnboardingState } from '../../state/onboarding'
 import { createDevelopmentPreview, developmentPreviewReducer, previewPages } from '../../state/developmentPreview'
 import '../../styles/development.css'
 
-function DeveloperDialog({ storage, previewing, onDismiss, onPreview, onReset }) {
+function DeveloperDialog({ storage, previewing, historical, onHistoricalChange, onDismiss, onPreview, onReset }) {
   const dialog = useRef(null), resetting = useRef(false)
   const [page, setPage] = useState('process')
   const [confirmReset, setConfirmReset] = useState(false)
@@ -47,6 +52,8 @@ function DeveloperDialog({ storage, previewing, onDismiss, onPreview, onReset })
         <p>Onboarding real: {storage.state.onboarding.completed ? 'completado' : 'sin completar'}. Previsualizar no cambia este indicador.</p>
       </section>
       <AchievementLab realCelebrationActive={storage.achievementQueue.length > 0}/>
+      {import.meta.env.DEV && <StreakLab realCelebrationActive={storage.streakQueue.length > 0} />}
+      {import.meta.env.DEV && <HistoricalRecordsLab value={historical} onChange={onHistoricalChange} />}
       <section><h3>Previsualizar sin guardar</h3><p>Las respuestas y el perfil se copian a una sesión en memoria. Puedes probar los formularios; sus cambios se descartan al salir. No se aplican a los datos guardados.</p>
         <button type="button" disabled={!storage.ready} onClick={() => onPreview('process', true)}>Repetir onboarding</button>
         <label htmlFor="dev-page">Ir a una pantalla</label>
@@ -65,6 +72,10 @@ export default function DevelopmentTools({ storage, onReset, children }) {
   const [previewing, setPreviewing] = useState(false)
   const [draft, dispatch] = useReducer(developmentPreviewReducer, undefined, createOnboardingState)
   const [session, setSession] = useState(0)
+  const [historical, setHistorical] = useState({ enabled: false, records: [] })
+  const today = serializeDateOnly(new Date())
+  const simulatedData = useMemo(() => historicalDataset(historical.records, today), [historical.records, today])
+  const source = useMemo(() => ({ enabled: historical.enabled, data: simulatedData }), [historical.enabled, simulatedData])
   const exit = () => { setPreviewing(false); window.scrollTo({ top: 0, behavior: 'instant' }) }
   const preview = (page, restart) => {
     if (!storage.ready) return
@@ -73,13 +84,13 @@ export default function DevelopmentTools({ storage, onReset, children }) {
     } else dispatch({ type: 'navigate', page })
     setPreviewing(true); setPanelOpen(false)
   }
-  return <>
+  return <ProgressPreviewContext value={source}>
     {previewing ? <div className="dev-preview">
       <aside className="dev-preview-banner"><strong>MODO DESARROLLO · PREVISUALIZACIÓN</strong><p>Solo memoria. No modifica el perfil, las respuestas ni el onboarding guardados.</p><button type="button" onClick={exit}>Salir de previsualización</button></aside>
       {draft.page === 'dashboard' ? <main className="screen"><section className="home-card"><h1>Fin de la previsualización</h1><p>No se ha modificado el onboarding real ni se han guardado estos cambios.</p><button className="button button--primary" type="button" onClick={exit}>VOLVER A LA APLICACIÓN</button></section></main>
         : <Onboarding key={session} state={draft} dispatch={dispatch} onMenu={exit} />}
     </div> : children}
     <button type="button" className="dev-tools-trigger" aria-haspopup="dialog" onClick={() => setPanelOpen(true)}>MODO DESARROLLO</button>
-    {panelOpen && <DeveloperDialog storage={storage} previewing={previewing} onDismiss={() => setPanelOpen(false)} onPreview={preview} onReset={onReset} />}
-  </>
+    {panelOpen && <DeveloperDialog storage={storage} previewing={previewing} historical={historical} onHistoricalChange={setHistorical} onDismiss={() => setPanelOpen(false)} onPreview={preview} onReset={onReset} />}
+  </ProgressPreviewContext>
 }

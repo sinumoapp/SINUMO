@@ -16,7 +16,7 @@
   --danger-background: #fff0f1;
   --danger-text: #8d2942;
   --overlay: #170e2588;
-  --sos-background: #bd3c82;
+  --sos-background: #D85E80;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -43,7 +43,7 @@
   --danger-background: #432738;
   --danger-text: #ffc0cf;
   --overlay: #09060fcc;
-  --sos-background: #c64f82;
+  --sos-background: #D85E80;
   --shadow: 0 6px 18px #0003;
 }
 :root[data-theme='light'] { color-scheme: light; }

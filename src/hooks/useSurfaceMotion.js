@@ -98,7 +98,8 @@ export default function useSurfaceMotion({ elementRef, contentRef, openerRef, in
       // React restaura su selección al terminar la fase de mutaciones. Esperar
       // esa fase evita que reemplace el foco por el de una ventana anterior.
       queueMicrotask(() => {
-        if (!element.isConnected && visibleOrigin(opener) && !opener.disabled && !document.querySelector('dialog[open]')) opener.focus({ preventScroll: true })
+        const activeDialog = [...document.querySelectorAll('dialog[open]')].at(-1)
+        if (!element.isConnected && visibleOrigin(opener) && !opener.disabled && (!activeDialog || activeDialog.contains(opener))) opener.focus({ preventScroll: true })
       })
     }
   }, [elementRef, contentRef, openerRef, initialFocus])

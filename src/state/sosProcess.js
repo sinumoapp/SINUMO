@@ -1,6 +1,6 @@
 export const SOS_DURATION = 800
 export const SOS_PHRASES = ['Prueba 1', 'Prueba 2', 'Prueba 3', 'Prueba 4']
-export const SOS_TIMING = { phraseEnter: 2200, phraseHold: 3200, phraseExit: 2200, inhale: 4000, pause: 2000, exhale: 6000, cycles: 3 }
+export const SOS_TIMING = { phraseEnter: 1500, phraseHold: 2500, phraseExit: 1500, inhale: 4000, pause: 2000, exhale: 6000, cycles: 3 }
 export const idleSos = { phase: 'idle', paused: false, skipPause: false }
 
 // One cancellable timer for the complete sequence; no rendering or persistence rules.

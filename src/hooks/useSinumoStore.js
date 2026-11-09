@@ -39,6 +39,7 @@ export default function useSinumoStore(onReady) {
   const [saveStatus, setSaveStatus] = useState('idle')
   const [saveError, setSaveError] = useState('')
   const [data, setData] = useState({ metadata: null, periods: [], records: [], favorites: [], preferences: normalizePreferences(), achievements: [], notifications: [] })
+  const [streakQueue, setStreakQueue] = useState([])
   const [achievementQueue, setAchievementQueue] = useState([])
   const [resetting, setResetting] = useState(false)
   const resetLock = useRef(false)
@@ -66,7 +67,7 @@ export default function useSinumoStore(onReady) {
     return promise
   }, [])
 
-  const reconcileAchievements = useCallback(async (liveIds = []) => {
+  const reconcileAchievements = useCallback(async (liveIds = [], presentation = null) => {
     const persisted = await loadLocalData()
     const existing = new Set(persisted.achievements.map(item => item.achievementId))
     for (const candidate of evaluateAchievements(persisted)) {
@@ -75,7 +76,8 @@ export default function useSinumoStore(onReady) {
       const result = await unlockAchievement(candidate.achievementId, knownDate ?? new Date().toISOString(), { dateKind: knownDate ? 'obtained' : 'recognized' })
       if (!result) continue
       setData(previous => ({ ...previous, achievements: [...previous.achievements.filter(item => item.id !== result.achievement.id), result.achievement], notifications: [result.notification, ...previous.notifications.filter(item => item.id !== result.notification.id)] }))
-      setAchievementQueue(previous => [...previous, result.notification])
+      if (presentation) presentation.push(result.notification)
+      else setAchievementQueue(previous => [...previous, result.notification])
     }
   }, [])
 
@@ -111,14 +113,25 @@ export default function useSinumoStore(onReady) {
     }).catch(() => {})
   }, [state, ready, enqueue, resetting, reconcileAchievements])
 
-  const saveRecord = async (values, confirmed) => {
+  const saveRecord = async (values, confirmed, { deferCelebrations = false } = {}) => {
     const existing = data.records.find(record => record.date === values.date)
     const record = prepareDailyRecord(values, existing, data.periods, data.metadata, confirmed)
+    const achievements = []
+    let increase = null, presented = false
     await enqueue(async () => {
-      await saveDailyRecord(record)
+      const event = await saveDailyRecord(record)
+      increase ??= event
       setData(previous => ({ ...previous, records: [...previous.records.filter(item => item.date !== record.date), record].sort((a, b) => b.date.localeCompare(a.date)) }))
-      await reconcileAchievements(['first-consumption-log', 'first-emotion-log', 'seven-recorded-days'])
+      await reconcileAchievements(['first-consumption-log', 'first-emotion-log', 'seven-recorded-days'], achievements)
     }, `daily:${record.date}`)
+    const present = () => {
+      if (presented) return
+      presented = true
+      if (increase) setStreakQueue(previous => [...previous, increase])
+      if (achievements.length) setAchievementQueue(previous => [...previous, ...achievements])
+    }
+    if (deferCelebrations) return { record, present }
+    present()
     return record
   }
   const guardedDispatch = useCallback(action => { if (!resetLock.current) dispatch(action) }, [])
@@ -164,6 +177,7 @@ export default function useSinumoStore(onReady) {
     }
   } : undefined
   return { state, dispatch: guardedDispatch, ready, loadError, retryLoad: () => setLoadAttempt(value => value + 1), data, saveRecord,
+    streakQueue, dismissStreak: key => setStreakQueue(previous => previous.filter(event => event.key !== key)),
     resetting, resetForDevelopment, setFavorite, setPreferences, achievementQueue, openNumoTip,
     dismissAchievement: () => setAchievementQueue(previous => previous.slice(1)),
     readNotification: id => enqueue(async () => {

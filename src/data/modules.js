@@ -6,7 +6,7 @@ export const learningModules = [
 ]
 
 export const moduleStates = {
-  available: { label: 'Disponible · Vista previa', icon: 'star' },
+  available: { label: 'Disponible', icon: 'star' },
   locked: { label: 'Bloqueado · Próximamente', icon: 'lock' },
   completed: { label: 'Completado', icon: 'check' },
 }

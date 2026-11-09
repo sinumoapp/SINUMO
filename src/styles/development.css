@@ -28,6 +28,13 @@
 .dev-dialog .achievement-toast button { padding:0; min-height:36px; font-size:24px; }
 .dev-dialog .achievement-toast p { font-size:14px; line-height:1.4; }
 .dev-dialog .achievement-toast h2 { color:var(--heading); font-size:20px; }
+.historical-records-lab form { display: grid; gap: 12px; min-width: 0; }
+.historical-records-lab input:not([type='checkbox']) { width: 100%; min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: 16px; font: inherit; background: var(--input-background); color: var(--text); }
+.historical-records-lab fieldset { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 16px; min-width: 0; }
+.historical-records-lab fieldset label, .historical-preview-toggle { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.historical-records-lab input[type='checkbox'] { width: 22px; height: 22px; flex-shrink: 0; accent-color: var(--accent); }
+.historical-records-lab .sinumo-calendar .rdp-day_button { min-height: 40px; padding: 0; border: 0; border-radius: 12px; }
+.historical-records-lab .sinumo-calendar .rdp-dropdown { min-height: 0; padding: 0; }
 :root[data-theme='dark'] .dev-dialog { background:var(--surface); color:var(--text); }
 :root[data-theme='dark'] .dev-dialog :is(h2,h3) { color:var(--heading); }
 :root[data-theme='dark'] .dev-dialog section { background:var(--input-background); }

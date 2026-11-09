@@ -18,7 +18,7 @@ function CalendarContent({ panelId, selected, end, min, value, requiredSelection
   </>
 }
 
-export default function SinumoDatePicker({ id, label, value = '', onChange, min, max = serializeDateOnly(new Date()), describedBy, invalid = false, triggerRef, clearable = true, requiredSelection = false, animated = false }) {
+export default function SinumoDatePicker({ id, label, value = '', onChange, min, max = serializeDateOnly(new Date()), describedBy, invalid = false, triggerRef, clearable = true, requiredSelection = false, animated = false, calendarLabel = 'Elegir fecha de abandono' }) {
   const [open, setOpen] = useState(false)
   const ownTrigger = useRef(null)
   const button = triggerRef ?? ownTrigger
@@ -63,8 +63,8 @@ export default function SinumoDatePicker({ id, label, value = '', onChange, min,
     <input type="hidden" name={id} value={value} />
     {open && (animated ? <AnimatedDialog id={panelId} className="sinumo-calendar-dialog" labelledBy={`${panelId}-title`} describedBy={`${panelId}-hint`} openerRef={button}
       initialFocus=".rdp-selected .rdp-day_button, .rdp-today .rdp-day_button, .rdp-day_button:not(:disabled)" onDismiss={close} dismissOutside>
-      {({ close: closeWindow }) => <><h2 id={`${panelId}-title`}>Elegir fecha de abandono</h2><CalendarContent {...calendarProps} onChoose={date => chooseAnimated(date, closeWindow)} onClose={() => closeWindow()} /></>}
-    </AnimatedDialog> : <div id={panelId} className="sinumo-calendar-panel" role="region" aria-label="Elegir fecha de abandono"><CalendarContent {...calendarProps} onChoose={choose} onClose={close} /></div>)}
+      {({ close: closeWindow }) => <><h2 id={`${panelId}-title`}>{calendarLabel}</h2><CalendarContent {...calendarProps} onChoose={date => chooseAnimated(date, closeWindow)} onClose={() => closeWindow()} /></>}
+    </AnimatedDialog> : <div id={panelId} className="sinumo-calendar-panel" role="region" aria-label={calendarLabel}><CalendarContent {...calendarProps} onChoose={choose} onClose={close} /></div>)}
     {value && clearable && <button className="sinumo-date-action sinumo-date-clear" type="button" onClick={() => choose(undefined)}>Borrar fecha</button>}
   </div>
 }

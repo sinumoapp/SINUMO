@@ -41,10 +41,10 @@ export default function ModulesPage({ onBack, onOpen }) {
   return <section className="modules-page" aria-labelledby="modules-title">
     <button type="button" className="modules-back" onClick={onBack}>← Atrás</button>
     <header className="modules-header">
-      <p className="modules-eyebrow">MÓDULOS · RECORRIDO PRELIMINAR</p>
+      <p className="modules-eyebrow">MÓDULOS</p>
       <div className="modules-stage"><span className="modules-sparkles" aria-hidden="true">✧ · ✦ · ✧</span><h1 id="modules-title" tabIndex={-1}>Precontemplación</h1></div>
       <p>Explora estos primeros módulos a tu ritmo.</p>
-      <small>Vista previa educativa. No representa tu etapa ni avances registrados.</small>
+      <small>No representa tu etapa ni avances registrados.</small>
     </header>
     <ol className="modules-map" aria-label="Recorrido de módulos y actividades futuras">
       <svg className="modules-path" viewBox="0 0 300 1128" preserveAspectRatio="none" aria-hidden="true"><path d="M120 66 C100 150 170 175 170 232 S190 290 190 328 S180 380 180 442 S130 550 130 608 S110 660 110 704 S120 760 120 818 S170 930 170 984 S150 1040 150 1080" /></svg>

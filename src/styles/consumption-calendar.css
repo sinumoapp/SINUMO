@@ -1,0 +1,46 @@
+.consumption-calendar-view { display: grid; gap: 20px; min-width: 0; }
+.progress-page .consumption-calendar-card { padding: 22px 16px; background: var(--surface); }
+.consumption-calendar-card > h2 { font-size: 23px; margin-bottom: 18px; }
+.consumption-calendar-modes { width: 100%; margin-bottom: 16px; }
+.consumption-calendar-modes button { flex: 1; min-width: 0; padding-inline: 8px; font-size: 15px; }
+.consumption-calendar { --rdp-accent-color: var(--accent); --rdp-accent-background-color: var(--surface-soft); --rdp-animation_duration: 200ms; --rdp-animation_timing: ease; --rdp-day-width: 100%; --rdp-day-height: 80px; --rdp-day_button-width: 100%; --rdp-day_button-height: 76px; width: 100%; min-width: 0; color: var(--heading); }
+.consumption-calendar .rdp-months, .consumption-calendar .rdp-month { width: 100%; max-width: none; min-width: 0; }
+.consumption-calendar .rdp-month_grid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 2px 4px; }
+.consumption-calendar .rdp-month_caption { height: 52px; justify-content: center; padding-inline: 44px; }
+.consumption-calendar .rdp-caption_label { font-size: 18px; font-weight: 900; text-transform: capitalize; }
+.consumption-calendar :is(.rdp-button_previous,.rdp-button_next) { width: 44px; height: 44px; border-radius: 50%; background: var(--surface-soft); color: var(--accent); }
+.consumption-calendar :is(.rdp-button_previous,.rdp-button_next) svg { width: 22px; height: 22px; fill: currentColor; }
+.consumption-calendar .rdp-weekday { padding-block: 14px; font-size: 14px; font-weight: 800; color: var(--text-muted); opacity: 1; }
+.consumption-calendar .rdp-day { width: 14.2857%; padding: 0; font-size: 16px; }
+.consumption-calendar .rdp-day_button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; width: 100%; height: 76px; padding: 6px 1px 3px; border: 2px solid transparent; border-radius: 14px; color: var(--heading); background: var(--day-emotion, var(--surface-soft)); font: inherit; transition: background-color 180ms ease, border-color 180ms ease; }
+.consumption-calendar .rdp-selected { font-size: inherit; font-weight: inherit; }
+.consumption-calendar .rdp-selected .rdp-day_button { border-color: var(--accent); box-shadow: 0 2px 8px #7535c522; }
+.consumption-calendar .rdp-today:not(.rdp-selected) .rdp-day_button { border-bottom-color: var(--accent); }
+.consumption-calendar .rdp-disabled { opacity: .35; }
+.consumption-day-number { font-size: 16px; font-weight: 800; line-height: 20px; }
+.consumption-day-content { display: grid; justify-items: center; align-content: start; min-height: 38px; width: 100%; }
+.consumption-day-total { font-size: 15px; font-weight: 900; line-height: 19px; }
+.consumption-day-emotions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1px; width: 100%; min-height: 15px; line-height: 1; }
+.consumption-calendar .consumption-day-emotions svg { width: 13px; height: 13px; flex-shrink: 0; }
+.consumption-day-emotions > span { font-size: 10px; font-weight: 900; }
+.consumption-emotion-icon { display: inline-flex; align-items: center; justify-content: center; padding: 1px; border-radius: 5px; background: var(--symbol-emotion); color: #4c168c; }
+:root[data-theme='dark'] .consumption-emotion-icon { background: color-mix(in srgb, var(--surface) 55%, var(--symbol-emotion)); color: var(--heading); }
+.consumption-calendar-hint { color: var(--text-muted); font-size: 14px; line-height: 1.6; margin: 14px 2px 0; }
+.consumption-detail-entry { animation: consumption-detail-in 200ms ease both; }
+.consumption-day-detail { min-height: 180px; }
+.consumption-day-detail h2 { font-size: 21px; }
+.consumption-day-detail p { font-size: 16px; line-height: 1.6; margin-top: 10px; overflow-wrap: anywhere; }
+.consumption-detail-total strong { font-size: 27px; color: var(--heading); }
+.consumption-detail-emotions { display: grid; gap: 10px; list-style: none; padding: 0; margin: 18px 0 0; }
+.consumption-detail-emotions li { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; background: var(--day-emotion); color: #4c168c; }
+.consumption-detail-emotions li > svg { flex-shrink: 0; width: 26px; height: 26px; }
+.consumption-detail-emotions li div { display: grid; gap: 3px; }
+.consumption-detail-emotions li span { font-size: 14px; }
+.consumption-episodes { margin-top: 20px; }
+:root[data-theme='dark'] .consumption-calendar .rdp-day_button, :root[data-theme='dark'] .consumption-detail-emotions li { background: color-mix(in srgb, var(--surface) 80%, var(--day-emotion, var(--surface-soft))); color: var(--heading); }
+.consumption-calendar .rdp-weeks_after_enter, .consumption-calendar .rdp-weeks_before_enter { animation: consumption-detail-in 200ms ease both; }
+.consumption-calendar .rdp-weeks_after_exit, .consumption-calendar .rdp-weeks_before_exit { animation: consumption-month-out 200ms ease both; }
+@keyframes consumption-detail-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+@keyframes consumption-month-out { from { opacity: 1; } to { opacity: 0; } }
+@media (max-width: 360px) { .progress-page .consumption-calendar-card { padding: 20px 10px; } .consumption-calendar .rdp-caption_label { font-size: 16px; } .consumption-calendar-modes button { font-size: 14px; padding-inline: 5px; } .consumption-calendar .consumption-day-emotions svg { width: 12px; height: 12px; } }
+@media (prefers-reduced-motion: reduce) { .consumption-detail-entry, .consumption-calendar * { animation: none !important; transition: none !important; } }

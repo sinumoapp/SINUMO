@@ -70,7 +70,7 @@
 .home-bottom-nav::before { content: ''; position: absolute; z-index: -1; inset: -5px 6% 20px; border-radius: 50% 50% 20px 20px; background: #f7f0fe; pointer-events: none; }
 .home-nav-icon { width: 72px; height: 72px; }
 .home-nav-icon svg { width: 30px; height: 30px; }
-.home-sos-circle { width: 92px; height: 92px; max-width: none; margin-top: -28px; background: linear-gradient(140deg, #d458a0, #ad356f); }
+.home-sos-circle { width: 92px; height: 92px; max-width: none; margin-top: -28px; background: #D85E80; }
 .home-sos-circle svg { width: 28px; height: 28px; }
 .home-nav-sos { z-index: 1; transition: transform var(--nav-duration) ease-in-out; }
 .home-nav-icon, .home-sos-circle, .home-nav-label { transition: opacity var(--nav-duration) ease-in-out; }
@@ -103,3 +103,7 @@
   .home-bottom-nav, .home-nav-sos, .home-nav-icon, .home-sos-circle, .home-nav-label { transition: none; }
   .sos-transition { display: none; }
 }
+
+.home-nav-button { transition: color 180ms ease; }
+.home-nav-icon { transition: background-color 180ms ease, border-color 180ms ease, opacity var(--nav-duration) ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .home-nav-button, .home-nav-icon { transition: none; } }
