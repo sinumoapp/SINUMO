@@ -42,3 +42,12 @@
 .progress-calendar h2 { font-size: 23px; margin: 0; }
 @media (max-width: 360px) { .progress-page .progress-consumption { padding: 20px 12px; } .progress-tabs button { padding-inline: 10px; } .progress-chart { height: 260px; } }
 @media (prefers-reduced-motion: reduce) { .progress-tabs button, .progress-period button { transition: none; } }
+.progress-sections { display: flex; gap: 8px; margin-bottom: 18px; }
+.progress-sections button { min-height: 44px; padding: 9px 20px; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); color: var(--heading); font: inherit; font-weight: 800; cursor: pointer; }
+.progress-sections [aria-pressed='true'] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.progress-card-heading h2 { scroll-margin-top: 20px; }
+.progress-card-heading h2:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; border-radius: 4px; }
+.progress-totals { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.progress-totals p { padding: 14px; margin: 4px 0; border-radius: 20px; background: var(--surface-soft); color: var(--heading); font-size: 13px; }
+.progress-totals strong { display: block; margin-top: 6px; font-size: 23px; overflow-wrap: anywhere; }
+.progress-avoided { color: var(--heading); line-height: 1.6; }

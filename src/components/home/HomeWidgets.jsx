@@ -1,4 +1,4 @@
-import { Wallet, CigaretteOff } from 'lucide-react'
+import { Wallet, CigaretteOff, ChevronRight } from 'lucide-react'
 import Numo from '../Numo'
 import HomeIcon from './HomeIcon'
 import { formatDateOnly } from '../../utils/dateOnly'
@@ -21,7 +21,7 @@ export function NextModule({ module = { id: 'respiratorio', title: 'Respiratorio
   </section>
 }
 
-export default function HomeWidgets({ phrase, summary, reference, metadata, consumption, todayConfirmed, onRecord, onAdvice }) {
+export default function HomeWidgets({ phrase, summary, reference, metadata, consumption, todayConfirmed, onRecord, onAdvice, onProgress }) {
   const noReference = reference?.daily === 0 ? 'La reducción no corresponde con una referencia inicial de 0.' : reference?.daily > 0 ? 'Todavía no hay días confirmados para calcular la reducción.' : 'Necesitamos una referencia diaria válida y días confirmados.'
   return <>
     <HomeWidgetEntry key="numo" order={0}><button type="button" className="home-card home-numo" onClick={onAdvice} aria-label={`Un momento con NUMO: ${phrase}`}>
@@ -29,8 +29,8 @@ export default function HomeWidgets({ phrase, summary, reference, metadata, cons
       <svg className="home-numo-waves" viewBox="0 0 600 65" preserveAspectRatio="none" aria-hidden="true"><path fill="#dfccfa" d="M0 30Q80 65 170 35T340 37T600 10V65H0Z" /><path fill="#9cdedc" d="M0 12Q70-8 170 42T380 40T600 34V65H0Z" /></svg>
     </button></HomeWidgetEntry>
     <div className="home-metrics">
-      <HomeWidgetEntry key="money" order={1}><section className="home-card home-metric home-metric--money"><span className="home-icon-bubble"><Wallet strokeWidth={2.4} aria-hidden="true" /></span><div><h2>Dinero ahorrado</h2><strong>{summary.savings === null ? 'Aún sin datos' : formatCLP(summary.savings)}</strong></div><p>Ahorro estimado según tu referencia de precio.</p></section></HomeWidgetEntry>
-      <HomeWidgetEntry key="avoided" order={2}><section className="home-card home-metric home-metric--avoided"><span className="home-icon-bubble"><CigaretteOff strokeWidth={2.4} aria-hidden="true" /></span><div><h2>Cigarrillos evitados</h2><strong>{summary.avoided === null ? 'Aún sin datos' : summary.avoided}</strong></div><p>Solo días registrados y confirmados.</p></section></HomeWidgetEntry>
+      <HomeWidgetEntry key="money" order={1}><button type="button" className="home-card home-metric home-metric--money" onClick={() => onProgress('savings')} aria-label="Dinero ahorrado: ver mi progreso de ahorro"><span className="home-icon-bubble"><Wallet strokeWidth={2.4} aria-hidden="true" /></span><div><h2>Dinero ahorrado</h2><strong>{summary.savings === null ? 'Aún sin datos' : formatCLP(summary.savings)}</strong></div><p>Ahorro estimado según tu referencia de precio.</p><ChevronRight className="home-metric-chevron" size={16} aria-hidden="true" /></button></HomeWidgetEntry>
+      <HomeWidgetEntry key="avoided" order={2}><button type="button" className="home-card home-metric home-metric--avoided" onClick={() => onProgress('consumption')} aria-label="Cigarrillos evitados: ver mi progreso de consumo"><span className="home-icon-bubble"><CigaretteOff strokeWidth={2.4} aria-hidden="true" /></span><div><h2>Cigarrillos evitados</h2><strong>{summary.avoided === null ? 'Aún sin datos' : summary.avoided}</strong></div><p>Solo días registrados y confirmados.</p><ChevronRight className="home-metric-chevron" size={16} aria-hidden="true" /></button></HomeWidgetEntry>
     </div>
     {summary.avoided === null && <p className="home-help">{noReference}</p>}
     {summary.excludedDays > 0 && <p className="home-help">{summary.excludedDays} día(s) sin referencia suficiente no se incluyen en la reducción.</p>}

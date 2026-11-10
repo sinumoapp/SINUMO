@@ -1,0 +1,117 @@
+.garden-loading { position:fixed; inset:0; display:grid; place-items:center; background:#b7dfE7; color:#4e4766; font:800 25px Nunito,sans-serif; z-index:100; }
+.motives-garden { position:fixed; inset:0; isolation:isolate; overflow:hidden; background:#b7dfE7; color:#4e4766; font-family:Nunito,sans-serif; animation:pixel-entry 650ms ease-out both; --garden-paper:#f8f1df; --garden-ink:#51465e; --garden-line:#9988a7; }
+.garden-back { position:absolute; z-index:6; top:max(20px,env(safe-area-inset-top)); left:18px; display:grid; place-items:center; width:46px; height:46px; border:2px solid var(--garden-line); border-radius:6px; background:var(--garden-paper); color:var(--garden-ink); box-shadow:3px 3px 0 #8c91a34a; cursor:pointer; }
+.garden-heading { position:absolute; z-index:3; top:max(92px,calc(env(safe-area-inset-top) + 72px)); left:30px; right:30px; text-align:center; pointer-events:none; animation:pixel-title 900ms ease-out both; }
+.garden-heading h1 { display:inline-block; max-width:300px; margin:0; color:#51465e; font-size:clamp(26px,6vw,36px); line-height:1.16; letter-spacing:-.025em; text-shadow:2px 2px 0 #eef0dd; }
+.garden-has-selection .garden-heading { visibility:hidden; }
+.pixel-viewport { position:absolute; inset:0 0 100px; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; touch-action:pan-x; scrollbar-width:thin; scrollbar-color:#9a91aa transparent; cursor:grab; -webkit-overflow-scrolling:touch; }
+.pixel-viewport:active { cursor:grabbing; }
+.pixel-world { position:relative; height:100%; min-width:100%; background:linear-gradient(#afd8ec 0%,#c5e6e8 48%,#d7ead9 85%); user-select:none; -webkit-user-select:none; }
+.pixel-section { position:absolute; width:960px; height:528px; bottom:0; pointer-events:none; }
+.pixel-landscape { display:block; width:960px; height:528px; image-rendering:pixelated; }
+.pixel-plant { position:absolute; z-index:2; width:96px; height:132px; margin:0; padding:0; transform:translateX(-50%); background:transparent; border:0; border-radius:4px; cursor:pointer; -webkit-tap-highlight-color:transparent; scroll-margin-inline:70px; }
+.pixel-plant-birth, .pixel-plant-sway { display:block; width:100%; height:100%; transform-origin:50% 100%; }
+.pixel-flower-art { display:block; width:96px; height:132px; image-rendering:pixelated; overflow:visible; }
+.pixel-plant-new { animation:pixel-birth 1050ms 100ms ease-out both; }
+.pixel-plant-selected .pixel-plant-sway { animation:pixel-sway 2600ms ease-in-out infinite; }
+.pixel-plant-selected::after { content:''; position:absolute; bottom:-5px; left:28px; width:40px; height:3px; background:#9c7db4; box-shadow:4px -3px 0 -1px #d9c0df; }
+.pixel-thirst { position:absolute; right:1px; top:12px; width:25px; height:29px; padding:4px; background:#f4efdd; border:2px solid #9b98ac; box-shadow:2px 2px 0 #7b718b33; }
+.pixel-thirst svg { display:block; width:100%; height:100%; }
+.garden-footer { position:absolute; z-index:4; bottom:0; left:0; right:0; height:100px; display:flex; align-items:center; justify-content:center; padding:12px 20px max(18px,env(safe-area-inset-bottom)); background:#6d597b; border-top:3px solid #b78ba3; }
+.garden-primary { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:48px; padding:12px 20px; border:2px solid #625171; border-radius:7px; background:#ae91bf; color:#30283c; box-shadow:4px 4px 0 #594867; font:900 15px Nunito,sans-serif; cursor:pointer; }
+.garden-primary:active { transform:translateY(2px); box-shadow:2px 2px 0 #594867; }
+.garden-primary:disabled { opacity:.6; cursor:default; }
+.garden-add { width:min(100%,360px); min-height:54px; font-size:17px; background:#dbc5e1; }
+.motives-garden :is(button,textarea):focus-visible, .pixel-viewport:focus-visible, .garden-dialog :is(button,textarea):focus-visible { outline:3px solid #7535c5; outline-offset:4px; }
+.pixel-viewport:focus-visible { outline-offset:-5px; }
+.garden-motive-message { position:absolute; z-index:7; top:max(84px,calc(env(safe-area-inset-top) + 64px)); left:50%; transform:translateX(-50%); width:min(420px,calc(100% - 36px)); max-height:min(280px,37dvh); overflow:auto; padding:15px 20px 12px; border:2px solid var(--garden-line); border-radius:6px; box-shadow:5px 5px 0 #8b8a9b60; background:var(--garden-paper); color:var(--garden-ink); text-align:center; }
+.garden-message-close { position:absolute; top:3px; right:3px; display:grid; place-items:center; min-width:36px; min-height:36px; border:0; border-radius:3px; background:transparent; color:inherit; cursor:pointer; }
+.garden-message-stage { display:block; margin:0 25px 5px; font-size:10px; font-weight:900; letter-spacing:.08em; }
+.garden-motive-quote { margin:6px 12px 8px; font-size:17px; line-height:1.55; font-weight:800; white-space:pre-wrap; overflow-wrap:anywhere; }
+.garden-message-actions { display:flex; gap:10px; justify-content:center; }
+.garden-message-actions button { display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:6px 12px; border:1px solid #bbaac4; border-radius:4px; background:#e8dfdf; color:#51465e; font:800 12px Nunito,sans-serif; cursor:pointer; }
+.garden-message-actions button:disabled { opacity:.6; cursor:default; }
+.garden-dialog { width:min(400px,calc(100% - 32px)); max-height:calc(100dvh - 40px); padding:0; border:2px solid #9988a7; border-radius:8px; background:#f8f1df; color:#51465e; box-shadow:6px 6px 0 #51465e55; }
+.garden-dialog::backdrop { background:#37425066; }
+.garden-card-body { position:relative; padding:32px 25px 28px; text-align:center; }
+.garden-close { position:absolute; top:8px; right:8px; display:grid; place-items:center; width:40px; height:40px; border:0; border-radius:4px; background:#e9dfdf; color:#51465e; cursor:pointer; }
+.garden-card-eyebrow { display:block; margin:10px 22px 0; font-size:10px; line-height:1.5; font-weight:900; letter-spacing:.1em; }
+.garden-card-body h2 { margin:14px 0 18px; font-size:24px; line-height:1.25; }
+.garden-card-body label { display:block; margin-bottom:8px; text-align:left; font-size:13px; font-weight:800; }
+.garden-card-body textarea { display:block; width:100%; min-height:110px; max-height:35dvh; resize:vertical; padding:15px; border:2px solid #c3b5c9; border-radius:4px; color:#51465e; background:#fffbef; font:600 16px/1.6 Nunito,sans-serif; }
+.garden-soft-copy { margin:12px 0 18px; font-size:12px; line-height:1.7; color:#72617d; }
+.garden-card-body form>.garden-primary { width:100%; }
+.garden-error { color:#8d2942; font-size:13px; line-height:1.6; }
+.garden-storage-error { position:absolute; z-index:8; top:240px; left:20px; right:20px; padding:15px; border:2px solid #9988a7; background:#f8f1df; }
+.garden-error button { min-height:40px; padding:8px 16px; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; cursor:pointer; }
+body[data-garden-active='true'] .dev-tools-trigger, body[data-garden-active='true'] .achievement-toast { display:none; }
+:root[data-theme='dark'] .motives-garden { --garden-paper:#393547; --garden-ink:#eee4d5; --garden-line:#a591b6; background:#3f5965; }
+:root[data-theme='dark'] .pixel-world { background:linear-gradient(#3f5965,#6d8890 80%); }
+:root[data-theme='dark'] .pixel-landscape { opacity:.85; }
+:root[data-theme='dark'] .garden-heading h1 { color:#eee4d5; text-shadow:2px 2px 0 #51465e; }
+@media (max-height:528px) { .garden-heading { top:74px; } .garden-heading h1 { font-size:25px; } .garden-motive-message { top:70px; max-height:34dvh; } }
+@keyframes pixel-entry { from{opacity:0} to{opacity:1} }
+@keyframes pixel-title { from{opacity:0;transform:translateY(7px)} to{opacity:1;transform:none} }
+@keyframes pixel-birth { 0%{opacity:0;transform:scaleY(.05) translateY(8px)} 50%{opacity:1} 80%{transform:scaleY(1.06)} 100%{opacity:1;transform:none} }
+@keyframes pixel-sway { 0%,100%{transform:rotate(-2deg)} 50%{transform:rotate(2deg)} }
+@media (prefers-reduced-motion:reduce) { .motives-garden,.motives-garden *,.garden-dialog * { animation:none!important; transition:none!important; scroll-behavior:auto!important; } .garden-primary:active { transform:none; } }
+/* Ambient transforms live on separate SVG wrappers, independent of planting. */
+.pixel-cloud-drift { animation:pixel-cloud-breeze 42s ease-in-out infinite alternate; animation-delay:var(--ambient-phase,0s); }
+.pixel-tree-crown { transform-box:fill-box; transform-origin:50% 100%; animation:pixel-tree-breeze 9s ease-in-out infinite; animation-delay:var(--ambient-phase,0s); }
+.pixel-island-float { animation:pixel-island-hover 11s ease-in-out infinite; animation-delay:var(--ambient-phase,0s); }
+.pixel-section[data-in-view='false'] .pixel-ambient,
+.pixel-viewport[data-environment-paused='true'] .pixel-ambient,
+.motives-garden[data-editor-open='true'] .pixel-ambient { animation-play-state:paused; }
+.pixel-plant::before { content:''; position:absolute; z-index:-1; width:60px; height:11px; left:18px; bottom:-2px; background:#416d6859; clip-path:polygon(12% 0,88% 0,88% 25%,100% 25%,100% 75%,88% 75%,88% 100%,12% 100%,12% 75%,0 75%,0 25%,12% 25%); }
+.pixel-plant-selected::before { background:#f7e7b9; box-shadow:0 3px 0 #786488; }
+.pixel-plant-selected::after { bottom:-5px; left:15px; width:66px; height:4px; background:#8562a3; box-shadow:0 3px 0 #ead4eb; }
+.pixel-thirst { border-color:#8193a6; background:#fff7e1; }
+@keyframes pixel-cloud-breeze { from{transform:translateX(-6px)} to{transform:translateX(9px)} }
+@keyframes pixel-tree-breeze { 0%,100%{transform:rotate(-.55deg)} 50%{transform:rotate(.55deg)} }
+@keyframes pixel-island-hover { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-1.5px)} }
+@supports (animation-timeline:scroll()) {
+  .pixel-viewport { scroll-timeline-name:--garden-pan; scroll-timeline-axis:inline; }
+  .pixel-far-plane { animation:pixel-far-parallax linear both; animation-timeline:--garden-pan; }
+  @keyframes pixel-far-parallax { from{transform:translateX(0)} to{transform:translateX(var(--pixel-far-drift,30px))} }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pixel-ambient,.pixel-far-plane { animation:none!important; transform:none!important; }
+}
+/* Motives are foreground characters; labels remain anchored to their stems. */
+.pixel-motive { position:absolute; z-index:3; width:180px; height:132px; transform:translateX(-50%); transition:left 180ms ease,bottom 180ms ease; }
+.pixel-transfer { position:relative; width:100%; height:100%; transform-origin:50% 100%; }
+.pixel-motive .pixel-plant { left:50%; bottom:0; touch-action:none; cursor:grab; }
+.pixel-motive-selected { z-index:5; }
+.pixel-motive-caption { position:absolute; z-index:4; bottom:calc(var(--flower-height) + 10px); left:0; width:180px; text-align:center; }
+.pixel-motive-bubble { position:relative; display:block; width:100%; padding:8px 10px; border:2px solid #9c85ac; border-radius:7px; background:#fff6de; color:#4d3e5c; box-shadow:3px 3px 0 #74617d44; font:800 12px/1.4 Nunito,sans-serif; cursor:pointer; }
+.pixel-motive-bubble::after { content:''; position:absolute; left:calc(50% - 5px); bottom:-7px; width:10px; height:8px; background:#fff6de; border-right:2px solid #9c85ac; border-bottom:2px solid #9c85ac; transform:skewY(35deg); }
+.pixel-motive-bubble span { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.pixel-motive-selected .pixel-motive-bubble { border-color:#79528f; background:#ffebbc; box-shadow:3px 3px 0 #92749d; }
+.pixel-water-button { display:grid; place-items:center; width:40px; height:38px; padding:5px; margin:0 auto 5px; border:2px solid #76979e; border-radius:5px; background:#f4f4d9; box-shadow:2px 2px 0 #647e8844; cursor:pointer; }
+.pixel-water-button svg { display:block; width:28px; height:26px; }
+.pixel-motive[data-dragging='true'] { transform:translateX(-50%) translate(var(--drag-x,0px),var(--drag-y,0px)); transition:none; z-index:10; pointer-events:none; }
+.pixel-motive[data-dragging='true'] .pixel-transfer { transform:translateY(-16px); animation:pixel-uproot 180ms ease-out; }
+.pixel-motive[data-dragging='true'] .pixel-motive-bubble { box-shadow:5px 6px 0 #74617d44; }
+.pixel-motive[data-replanted='true'] .pixel-transfer { animation:pixel-replant 450ms ease-out; }
+.pixel-landing-marker { display:none; position:absolute; z-index:2; width:70px; height:10px; transform:translateX(-50%); border:2px dashed #755985; background:#f4e6ad99; pointer-events:none; }
+.pixel-landing-marker[data-valid='false'] { background:#bc94a199; }
+.pixel-water-show { position:absolute; z-index:6; width:48px; height:55px; left:96px; bottom:calc(var(--flower-height) - 4px); pointer-events:none; }
+.pixel-water-show svg { width:40px; height:38px; animation:pixel-pour 1100ms ease-in-out both; transform-origin:85% 75%; }
+.pixel-water-show i { position:absolute; width:5px; height:8px; background:#65bbc5; top:20px; left:4px; animation:pixel-drop 650ms 180ms ease-in 2 both; }
+.pixel-water-show i:nth-child(3) { left:13px; animation-delay:280ms; }
+.pixel-water-show i:nth-child(4) { left:22px; animation-delay:380ms; }
+.pixel-growth-pulse { display:block; width:100%; height:100%; transform-origin:50% 100%; animation:pixel-growth 850ms ease-in-out; }
+.pixel-motive-departing { z-index:4; pointer-events:none; animation:pixel-depart 600ms ease-in both; }
+.pixel-motive-departing .pixel-motive-bubble { cursor:default; }
+.garden-message-actions { flex-wrap:wrap; }
+.garden-panel-water svg { width:21px; height:22px; }
+.garden-move-actions { display:flex; gap:8px; align-items:center; justify-content:center; margin-top:9px; color:var(--garden-ink); font-size:11px; }
+.garden-move-actions button { min-width:44px; min-height:40px; display:grid; place-items:center; border:1px solid #bbaac4; border-radius:4px; color:inherit; background:transparent; cursor:pointer; }
+.garden-delete-confirm { color:#8d2942!important; }
+@keyframes pixel-uproot { from{transform:translateY(0) scaleY(1)} to{transform:translateY(-16px) scaleY(1.04)} }
+@keyframes pixel-replant { 0%{transform:translateY(-14px)} 65%{transform:translateY(3px) scaleY(.94)} 100%{transform:none} }
+@keyframes pixel-pour { 0%,100%{transform:rotate(0);opacity:0} 15%,80%{opacity:1} 35%,65%{transform:rotate(-24deg)} }
+@keyframes pixel-drop { from{transform:translateY(0);opacity:0} 25%{opacity:1} to{transform:translateY(42px);opacity:0} }
+@keyframes pixel-growth { 0%{transform:scale(1,.88)} 45%{transform:scale(1.08,1.16)} 75%{transform:scale(.98,.97)} 100%{transform:none} }
+@keyframes pixel-depart { to{opacity:0;transform:translateX(-50%) translateY(-18px) scale(.85)} }
+@media (prefers-reduced-motion:reduce) { .pixel-motive { transition:none; } .pixel-water-show { display:none; } }

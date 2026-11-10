@@ -1,3 +1,4 @@
+import ModuleLab from './ModuleLab'
 import AchievementLab from './AchievementLab'
 import StreakLab from './StreakLab'
 import HistoricalRecordsLab from './HistoricalRecordsLab'
@@ -51,6 +52,7 @@ function DeveloperDialog({ storage, previewing, historical, onHistoricalChange, 
         <p><strong>Vista actual: {previewing ? 'solo memoria (previsualización).' : 'aplicación real, con guardado automático.'}</strong></p>
         <p>Onboarding real: {storage.state.onboarding.completed ? 'completado' : 'sin completar'}. Previsualizar no cambia este indicador.</p>
       </section>
+      <ModuleLab />
       <AchievementLab realCelebrationActive={storage.achievementQueue.length > 0}/>
       {import.meta.env.DEV && <StreakLab realCelebrationActive={storage.streakQueue.length > 0} />}
       {import.meta.env.DEV && <HistoricalRecordsLab value={historical} onChange={onHistoricalChange} />}
@@ -60,7 +62,7 @@ function DeveloperDialog({ storage, previewing, historical, onHistoricalChange, 
         <select id="dev-page" value={page} onChange={event => setPage(event.target.value)}>{previewPages.map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select>
         <button type="button" disabled={!storage.ready} onClick={() => onPreview(page, false)}>PREVISUALIZAR PANTALLA</button>
       </section>
-      <section><h3>Modificar los datos guardados</h3><p>El único cambio persistente de este panel es el restablecimiento confirmado.</p>
+      <section><h3>Modificar los datos guardados</h3><p>El laboratorio de módulos guarda su simulación DEV por separado. El restablecimiento confirmado elimina los datos locales de SINUMO.</p>
         <button className="dev-danger" type="button" disabled={!storage.ready || storage.resetting} onClick={() => setConfirmReset(true)}>Restablecer datos de prueba</button>
       </section>
     </>}

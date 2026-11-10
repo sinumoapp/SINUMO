@@ -1,0 +1,81 @@
+export {seed} from './experience-scenario.mjs'
+export default async function verify({assert,send,evaluate,waitFor,pause,writeFile,join,output,browserErrors}){
+ const click=async selector=>{await waitFor(`!!document.querySelector(${JSON.stringify(selector)})&&!document.querySelector(${JSON.stringify(selector)}).disabled`);await evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`)}
+ const read=()=>evaluate(`new Promise(resolve=>{const r=indexedDB.open('sinumo-local');r.onsuccess=()=>{const db=r.result,names=[...db.objectStoreNames],tx=db.transaction(names),out={};for(const name of names)tx.objectStore(name).getAll().onsuccess=e=>out[name]=e.target.result;tx.oncomplete=()=>{db.close();resolve(out)}}})`)
+ const type=text=>evaluate(`(()=>{const e=document.querySelector('#garden-motive-text');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(e,${JSON.stringify(text)});e.dispatchEvent(new Event('input',{bubbles:true}))})()`)
+ const enter=async()=>{await click('.home-profile-button');await waitFor(`!!document.querySelector('.profile-drawer[open]')`);await evaluate(`[...document.querySelectorAll('.profile-menu-item')].find(e=>e.textContent.includes('MIS OBJETIVOS')).click()`);await waitFor(`document.body.dataset.gardenActive==='true'`)}
+ const screenshot=async name=>{const shot=await send('Page.captureScreenshot',{format:'png'});await writeFile(join(output,`${name}.png`),Buffer.from(shot.data,'base64'))}
+ const plant=(id)=>`.pixel-motive[data-motive-id="${id}"]`
+ const flower=id=>plant(id)+' .pixel-plant'
+ const icon=id=>plant(id)+' .pixel-water-button'
+ const value=()=>evaluate(`JSON.parse(localStorage.getItem('sinumo.motives-garden.v1'))`)
+ await waitFor(`new Promise(resolve=>{const r=indexedDB.open('sinumo-local');r.onsuccess=()=>{const db=r.result,tx=db.transaction('achievements');tx.objectStore('achievements').getAll().onsuccess=e=>resolve(e.target.result.length>=2);tx.oncomplete=()=>db.close()}})`)
+ const before=await read()
+ await evaluate(`(()=>{const now=Date.now();localStorage.setItem('sinumo.motives-garden.v1',JSON.stringify({version:1,plants:[{id:'old-a',position:0,stage:0,text:'Estar presente para mi familia'},{id:'old-b',position:2,stage:1,text:'Quiero recordar que cada momento compartido con las personas que quiero es una razón para cuidarme y disfrutar de los pequeños paseos, las conversaciones y las cosas que importan a mi propio ritmo.'},{id:'old-c',position:4,stage:3,text:'Respirar con libertad'}].map((p,i)=>({...p,variant:i,createdAt:new Date(now-100*3600000).toISOString(),lastWateredAt:new Date(now-40*3600000).toISOString(),species:'sinumo-flower'}))}))})()`)
+ const persisted=await evaluate(`localStorage.getItem('sinumo.motives-garden.v1')`)
+ await enter();assert.equal(await evaluate(`localStorage.getItem('sinumo.motives-garden.v1')`),persisted)
+ assert.equal(await evaluate(`document.querySelectorAll('.pixel-motive-bubble').length`),3)
+ assert.equal(await evaluate(`document.querySelectorAll('.pixel-water-button').length`),3)
+ assert.deepEqual(await evaluate(`[...document.querySelectorAll('.pixel-plant')].map(p=>Number(p.dataset.stage))`),[1,2,4])
+ for(const width of [320,360,390,1280]){await send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<500});await pause(70);assert.equal(await evaluate(`document.documentElement.scrollWidth>innerWidth`),false);await screenshot(`motives-${width}`)}
+ await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]})
+ await evaluate(`window.births=0;document.addEventListener('animationstart',e=>{if(e.animationName==='pixel-birth')window.births++})`)
+ await click(flower('old-b'));assert.ok(await evaluate(`document.querySelector('.garden-motive-quote').textContent.length>150`))
+ assert.ok(await evaluate(`document.querySelector('[data-motive-id="old-b"] .pixel-motive-bubble').textContent.length<65`))
+ await click('.garden-message-close');await click(flower('old-a'));await click('.garden-message-close');assert.equal(await evaluate(`window.births`),0)
+ await click(icon('old-a'));await waitFor(`!!document.querySelector('.pixel-water-show')`)
+ assert.equal((await value()).version,2);assert.equal((await value()).plants[0].stage,2)
+ assert.equal(await evaluate(`!!document.querySelector('[data-motive-id="old-a"] .pixel-water-button')`),false)
+ assert.equal(await evaluate(`getComputedStyle(document.querySelector('[data-motive-id="old-a"] .pixel-growth-pulse')).animationName`),'pixel-growth')
+ await screenshot('watering');assert.equal(await evaluate(`window.births`),0)
+ await click('.garden-add');await waitFor(`document.querySelector('.garden-dialog')?.dataset.motion==='open'`);await type('Una semilla nueva');await click('.garden-dialog button[type="submit"]');await waitFor(`!document.querySelector('.garden-dialog')`)
+ let data=await value();const newId=data.plants.at(-1).id
+ assert.equal(data.plants.at(-1).stage,0);assert.equal(data.plants.at(-1).lastWateredAt,null);assert.equal(data.plants.at(-1).position,1)
+ await pause(1300);assert.equal(await evaluate(`window.births`),1)
+ const waterPoint=await evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(icon(newId))}).getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()` )
+ await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[waterPoint]});await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await waitFor(`!document.querySelector(${JSON.stringify(icon(newId))})`);assert.equal((await value()).plants.find(p=>p.id===newId).stage,1)
+ for(let stage=2;stage<=4;stage++){
+  await pause(1450)
+  await evaluate(`(()=>{const key='sinumo.motives-garden.v1',g=JSON.parse(localStorage.getItem(key));g.plants.find(p=>p.id===${JSON.stringify(newId)}).lastWateredAt=new Date(Date.now()-24*3600000-1000).toISOString();localStorage.setItem(key,JSON.stringify(g));dispatchEvent(new StorageEvent('storage',{key}))})()`)
+  await click(icon(newId));assert.equal((await value()).plants.find(p=>p.id===newId).stage,stage)
+  await screenshot(`growth-${stage}`)
+ }
+ assert.equal(await evaluate(`window.births`),1)
+ await pause(1450);await evaluate(`document.querySelector('.pixel-viewport').scrollTo({left:0,behavior:'instant'})`)
+ await send('Emulation.setDeviceMetricsOverride',{width:1280,height:844,deviceScaleFactor:1,mobile:false});await pause(100)
+ const point=await evaluate(`(()=>{const r=document.querySelector('[data-plant-id="old-a"]').getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height*.7}})()`)
+ await send('Input.dispatchMouseEvent',{type:'mousePressed',x:point.x,y:point.y,button:'left',buttons:1,clickCount:1})
+ await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:1230,y:point.y-25,button:'left',buttons:1});await pause(100)
+ assert.equal(await evaluate(`document.querySelector('[data-motive-id="old-a"]').dataset.dragging`),'true')
+ await screenshot('moving-mouse')
+ await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:1230,y:point.y-25,button:'left',buttons:0,clickCount:1});await pause(230)
+ assert.equal((await value()).plants.find(p=>p.id==='old-a').position,3)
+ assert.equal(await evaluate(`!!document.querySelector('.garden-motive-message')`),false)
+ // Start over occupied ground: reject instead of moving another motive.
+ let pos=await evaluate(`(()=>{const r=document.querySelector('[data-plant-id="old-a"]').getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height*.7}})()`)
+ await send('Input.dispatchMouseEvent',{type:'mousePressed',...pos,button:'left',buttons:1,clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:690,y:pos.y,button:'left',buttons:1});await pause(70);await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:690,y:pos.y,button:'left',buttons:0,clickCount:1});await pause(80)
+ assert.equal((await value()).plants.find(p=>p.id==='old-a').position,3)
+ // A flower drag on touch must move the flower, while background remains scrollable.
+ await evaluate(`document.querySelector('.pixel-viewport').scrollTo({left:960,behavior:'instant'})`);await pause(100)
+ pos=await evaluate(`(()=>{const r=document.querySelector('[data-plant-id="old-a"]').getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height*.7}})()`)
+ await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[pos]});await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:690,y:pos.y-25}]});await pause(100)
+ await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await pause(230)
+ assert.equal((await value()).plants.find(p=>p.id==='old-a').position,5)
+ assert.equal(await evaluate(`window.births`),1)
+ await click(flower('old-a'));await click('.garden-move-actions button:first-child');assert.equal((await value()).plants.find(p=>p.id==='old-a').position,3)
+ await click('.garden-message-close')
+ await click(flower('old-b'));await click('.garden-message-actions button:last-child');await waitFor(`document.querySelector('.garden-dialog')?.dataset.motion==='open'`)
+ const cancelBefore=await value();await click('.garden-delete-cancel');await waitFor(`!document.querySelector('.garden-dialog')`);assert.deepEqual(await value(),cancelBefore)
+ await click('.garden-message-actions button:last-child');await waitFor(`document.querySelector('.garden-dialog')?.dataset.motion==='open'`);await click('.garden-delete-confirm');await waitFor(`!document.querySelector('.garden-dialog')`)
+ assert.equal((await value()).plants.some(p=>p.id==='old-b'),false)
+ await pause(700);assert.equal(await evaluate(`!!document.querySelector('.pixel-motive-departing')`),false)
+ await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await evaluate(`document.querySelector('.pixel-viewport').scrollTo({left:0,behavior:'instant'})`);await pause(50)
+ await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:300,y:700}]});await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:100,y:700}]});await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await pause(100)
+ assert.ok(await evaluate(`document.querySelector('.pixel-viewport').scrollLeft`)>70)
+ await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});await evaluate(`document.documentElement.dataset.theme='dark'`);await screenshot('dark-390')
+ const saved=await value();await click('.garden-back');await waitFor(`!document.querySelector('.motives-garden')`);await enter();assert.deepEqual(await value(),saved)
+ assert.equal(await evaluate(`!!document.querySelector('.pixel-plant-new')`),false)
+ await click('.garden-back');await waitFor(`!document.querySelector('.motives-garden')`)
+ assert.deepEqual(await read(),before);assert.deepEqual(browserErrors,[])
+ console.log(JSON.stringify({status:'PASS',safeMigration:true,bubbles:true,longText:true,fiveStages:true,immediateFirstWater:true,wateringAndGrowth:true,mouseAndTouchRelocation:true,collisionProtection:true,keyboardRelocation:true,deleteConfirmation:true,persistence:true,reducedMotion:true,indexedDBUnchanged:true,consoleErrors:browserErrors}))
+}

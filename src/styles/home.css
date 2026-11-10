@@ -146,3 +146,9 @@
 .home-screen button:focus-visible, .home-screen input:focus-visible, .home-screen select:focus-visible, .home-screen textarea:focus-visible, .home-reference summary:focus-visible { outline: 3px solid var(--purple); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) { .home-content { animation: none !important; } }
+/* Compact, whole-card links to progress. */
+button.home-metric { position: relative; width: 100%; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: transform 160ms ease, box-shadow 160ms ease; }
+button.home-metric:active { transform: scale(.98); }
+button.home-metric:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.home-metric-chevron { position: absolute; top: 10px; right: 9px; color: var(--heading); opacity: .7; }
+@media (prefers-reduced-motion: reduce) { button.home-metric { transition: none; } button.home-metric:active { transform: none; } }
