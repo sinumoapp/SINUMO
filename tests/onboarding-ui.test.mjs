@@ -22,7 +22,7 @@ function session() {
   let state = createOnboardingState()
   let menus = 0
   const dispatch = action => { state = onboardingReducer(state, action) }
-  const props = () => ({ state, dispatch, onMenu: () => { menus++ } })
+  const props = () => ({ state, dispatch, storage: { state, dispatch, data: { metadata: null, records: [], periods: [], notifications: [] } }, onMenu: () => { menus++ } })
   return {
     get state() { return state },
     get menus() { return menus },
@@ -261,6 +261,8 @@ test('la bienvenida escapa el apodo como texto y la pantalla final no ofrece rei
   assert.match(s.html(), /¡BIENVENIDA A SINUMO!/)
   assert.match(s.html(), /&lt;b&gt;Alex&lt;\/b&gt;/)
   assert.doesNotMatch(s.html(), /<b>Alex<\/b>/)
+  s.dispatch({ type: 'continueWelcome' })
+  assert.match(s.html(), /Ahora no/)
   s.dispatch({ type: 'completeOnboarding', completedAt: '2026-11-05T15:00:00Z' })
   assert.match(s.html(), /Cigarrillos evitados/)
   assert.doesNotMatch(s.html(), /onboarding-header|Reiniciar/)

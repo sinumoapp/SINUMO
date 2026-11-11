@@ -1,0 +1,14 @@
+.numoneda-icon { width:44px; height:44px; flex-shrink:0; }
+.numo-cosmetic { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; }
+.numo-cosmetic--costume { z-index:1; }.numo-cosmetic--hat { z-index:2; }.numo-cosmetic--accessory { z-index:3; }.numo-cosmetic--special { z-index:4; }
+.numoneda-reward { position:fixed; z-index:140; left:50%; top:max(18px,env(safe-area-inset-top)); transform:translateX(-50%); width:min(380px,calc(100% - 28px)); display:flex; align-items:center; gap:12px; padding:16px; border:2px solid #d6b56b; border-radius:24px; color:var(--text); background:var(--surface); box-shadow:var(--shadow); font-family:var(--font); animation:numoneda-arrive 350ms ease both; }
+.numoneda-reward strong,.numoneda-reward span { display:block; }.numoneda-reward strong { color:var(--heading); font-weight:900; }.numoneda-reward span { margin-top:5px; font-size:13px; }
+.numoneda-reward button { margin-left:auto; border:0; border-radius:50%; background:var(--surface-soft); color:var(--heading); min-width:44px; min-height:44px; font-size:24px; }
+.numoneda-reward .numoneda-icon { animation:numoneda-glimmer 1000ms ease both; }
+.numoneda-reward::after { content:''; position:absolute; left:54px; top:8px; width:9px; height:9px; background:#d4aa48; clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%); animation:numoneda-spark 900ms ease both; }
+.numo-corner :is(button,summary):focus-visible,.numoneda-reward button:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+@keyframes numoneda-arrive { from { opacity:0; transform:translate(-50%,-8px); } to { opacity:1; transform:translate(-50%,0); } }
+@keyframes numoneda-glimmer { 0%,100% { transform:none; } 40% { transform:scale(1.08) rotate(-5deg); } }
+@keyframes numoneda-spark { 0%,100% { opacity:0; transform:scale(.5); } 45% { opacity:.85; transform:scale(1); } }
+@media(max-width:360px) { .numo-catalog { grid-template-columns:1fr; } }
+@media(prefers-reduced-motion:reduce) { .numoneda-reward,.numoneda-reward .numoneda-icon { animation:none; } .numoneda-reward::after { display:none; } }

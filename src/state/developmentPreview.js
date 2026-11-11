@@ -8,6 +8,7 @@ export const previewPages = [
   ['consumption', 'Tu consumo'],
   ['personalization', 'Personalización'],
   ['welcome', 'Bienvenida'],
+  ['trusted-contact', 'Contacto de confianza'],
 ]
 
 export function createDevelopmentPreview(saved, page = 'process') {

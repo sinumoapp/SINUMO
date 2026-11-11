@@ -1,3 +1,4 @@
+import { normalizeTrustedContact } from './trustedContact.js'
 import { getAvatar } from '../data/avatars.js'
 
 export const genderOptions = [['hombre', 'Hombre'], ['mujer', 'Mujer'], ['otro', 'Otro / Prefiero no indicarlo']]
@@ -14,6 +15,7 @@ export function limitNickname(value) {
 
 export function normalizeProfile(profile = {}) {
   return {
+    trustedContact: normalizeTrustedContact(profile.trustedContact),
     avatarId: getAvatar(profile.avatarId)?.id ?? null,
     nickname: limitNickname(typeof profile.nickname === 'string' ? profile.nickname.trim() : ''),
     gender: genderOptions.some(([key]) => key === profile.gender) ? profile.gender : null,

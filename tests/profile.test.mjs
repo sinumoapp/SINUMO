@@ -9,7 +9,7 @@ const atProfile = () => ({ ...createOnboardingState(), page: 'personalization' }
 
 test('perfil opcional sin valores asumidos permite continuar con saludo genérico', () => {
   let state = atProfile()
-  assert.deepEqual(state.profile, { avatarId: null, nickname: '', gender: null })
+  assert.deepEqual(state.profile, { avatarId: null, nickname: '', gender: null, trustedContact: null })
   state = onboardingReducer(state, { type: 'continuePersonalization' })
   assert.equal(state.page, 'welcome')
   assert.equal(state.onboarding.completed, false)
@@ -47,7 +47,7 @@ test('solo identificadores de avatar conocidos y claves de género válidas se g
   assert.equal(state.profile.gender, 'mujer')
   assert.equal(reduce(state, 'gender', 'unknown').profile.gender, null)
   assert.equal(reduce(state, 'notifications', true), state)
-  assert.deepEqual(Object.keys(state.profile).sort(), ['avatarId', 'gender', 'nickname'])
+  assert.deepEqual(Object.keys(state.profile).sort(), ['avatarId', 'gender', 'nickname', 'trustedContact'])
 })
 
 test('ir atrás mantiene perfil, respuestas clínicas y consumo, sin marcar finalización', () => {
@@ -61,20 +61,23 @@ test('ir atrás mantiene perfil, respuestas clínicas y consumo, sin marcar fina
   state = onboardingReducer(state, { type: 'navigate', page: 'personalization' })
   state = onboardingReducer(state, { type: 'navigate', page: 'consumption' })
   state = onboardingReducer(state, { type: 'navigate', page: 'personalization' })
-  assert.deepEqual(state.profile, { avatarId: 'avatar_02', nickname: 'Alex  😊', gender: 'otro' })
+  assert.deepEqual(state.profile, { avatarId: 'avatar_02', nickname: 'Alex  😊', gender: 'otro', trustedContact: null })
   assert.equal(state.answers, answers)
   assert.equal(state.consumption, consumption)
   assert.equal(state.results, results)
   assert.deepEqual(state.onboarding, { completed: false, completedAt: null })
 })
 
-test('solo Comenzar desde bienvenida marca fecha y finaliza una vez, sin reinicio', () => {
+test('el paso opcional despu\u00e9s de bienvenida finaliza una vez, sin reinicio', () => {
   const completedAt = '2026-11-05T15:00:00.000Z'
   let state = atProfile()
   assert.equal(onboardingReducer(state, { type: 'completeOnboarding', completedAt }), state)
   state = onboardingReducer(state, { type: 'continuePersonalization' })
   assert.equal(state.onboarding.completed, false)
   assert.equal(onboardingReducer(state, { type: 'completeOnboarding', completedAt: 'invalid' }), state)
+  assert.equal(onboardingReducer(state, { type: 'completeOnboarding', completedAt }), state)
+  state = onboardingReducer(state, { type: 'continueWelcome' })
+  assert.equal(state.page, 'trusted-contact')
   state = onboardingReducer(state, { type: 'completeOnboarding', completedAt })
   assert.equal(state.page, 'dashboard')
   assert.deepEqual(state.onboarding, { completed: true, completedAt })

@@ -44,8 +44,8 @@ export default function ProfileDrawer({ profile, onDismiss, onNavigate, openerRe
       </button>
       <nav aria-label="Menú de perfil">
         <ProfileMenuItem icon="medal" label="MIS LOGROS" onClick={() => close('achievements')} />
-        <ProfileMenuItem icon="target" label="MIS OBJETIVOS" onClick={() => close('goals')} />
-        <ProfileMenuItem icon="numo" label="NUMO" disabled />
+        <ProfileMenuItem icon="sprout" label={'MI JARD\u00cdN'} onClick={() => close('goals')} />
+        <ProfileMenuItem icon="numo" label="NUMO" onClick={() => close('numo-corner')} />
         <ProfileMenuItem icon="calendar" label="CALENDARIO" onClick={() => close('calendar')} />
       </nav>
       <div className="profile-drawer-settings">

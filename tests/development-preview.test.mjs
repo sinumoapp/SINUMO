@@ -23,6 +23,7 @@ test('el recorrido de prueba reutiliza el reducer y puede terminar sin completar
   draft = developmentPreviewReducer(draft, { type: 'profile', field: 'nickname', value: 'Solo memoria' })
   draft = developmentPreviewReducer(draft, { type: 'continuePersonalization' })
   assert.equal(draft.page, 'welcome')
+  draft = developmentPreviewReducer(draft, { type: 'continueWelcome' })
   draft = developmentPreviewReducer(draft, { type: 'completeOnboarding', completedAt: '2026-11-06T10:00:00Z' })
   assert.equal(draft.page, 'dashboard')
   assert.equal(draft.onboarding.completed, true)

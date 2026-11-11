@@ -5,8 +5,8 @@ export default function OnboardingLayout({ page, phase = 'idle', busy = false, d
   const [showSkip, setShowSkip] = useState(false)
   const content = useRef(null)
   const skipOpener = useRef(null)
-  const progress = ['personalization', 'welcome'].includes(page) ? 3 : page === 'consumption' ? 2 : 1
-  const canSkip = !['personalization', 'welcome'].includes(page)
+  const progress = page === 'trusted-contact' ? 4 : ['personalization', 'welcome'].includes(page) ? 3 : page === 'consumption' ? 2 : 1
+  const canSkip = !['personalization', 'welcome', 'trusted-contact'].includes(page)
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [page, focusKey])
@@ -21,7 +21,7 @@ export default function OnboardingLayout({ page, phase = 'idle', busy = false, d
       </header>
       <div className="onboarding-progress" role="progressbar" aria-label="Recorrido de registro inicial"
         aria-valuemin={0} aria-valuemax={5} aria-valuenow={progress}
-        aria-valuetext={page === 'welcome' ? 'Personalización lista. Falta pulsar Comenzar para finalizar. Dos segmentos reservados.' : `Etapa ${progress} de 3 disponibles. Dos segmentos reservados.`}>
+        aria-valuetext={page === 'trusted-contact' ? 'Último paso opcional: contacto de confianza.' : page === 'welcome' ? 'Personalización lista. A continuación puedes agregar un contacto de confianza.' : `Etapa ${progress} de 4 disponibles. Un segmento reservado.`}>
         {[1, 2, 3, 4, 5].map(step => <span key={step} className={step <= progress ? 'is-current' : ''} />)}
       </div>
       <div ref={content} className={`onboarding-content onboarding-content--${phase}${page === 'readiness' ? ' onboarding-content--readiness' : ''}`}

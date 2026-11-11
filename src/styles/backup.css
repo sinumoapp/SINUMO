@@ -1,0 +1,23 @@
+.settings-backup { margin-bottom:18px; }
+.backup-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.backup-actions button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; flex:1 1 170px; border:1px solid var(--border); border-radius:24px; background:var(--surface-lilac); color:var(--heading); font:800 15px var(--font); padding:12px; cursor:pointer; }
+.backup-dialog { width:min(480px,calc(100% - 24px)); max-height:calc(100dvh - 24px); padding:0; border:1px solid var(--border); border-radius:24px; background:var(--surface); color:var(--text); font-family:var(--font); }
+.backup-dialog::backdrop { background:#170e2580; }
+.backup-dialog-body { position:relative; padding:26px 22px; }
+.backup-dialog h2 { color:var(--heading); margin:10px 30px 16px 0; }
+.backup-dialog p { font-size:14px; line-height:1.6; }
+.backup-dialog form { display:grid; gap:14px; }
+.backup-dialog label { display:grid; gap:8px; font-size:14px; font-weight:800; }
+.backup-dialog input:not([type='checkbox']) { width:100%; min-width:0; min-height:48px; padding:12px; font:inherit; border:1px solid var(--border); border-radius:14px; color:var(--text); background:var(--input-background); }
+.backup-dialog input[type='file'] { font-size:13px; }
+.backup-close { position:absolute; top:12px; right:10px; width:44px; height:44px; border:0; border-radius:50%; background:var(--surface-soft); color:var(--heading); cursor:pointer; }
+.backup-show { justify-self:start; border:0; border-radius:18px; min-height:44px; padding:8px 12px; background:var(--surface-soft); color:var(--heading); font:800 14px var(--font); cursor:pointer; }
+.backup-dialog .backup-help { margin:0; color:var(--text-muted); }
+.backup-dialog .backup-error { color:var(--heading); border-left:4px solid var(--accent); padding-left:12px; }
+.backup-preview dl { display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:14px; }
+.backup-preview dd { margin:0; text-align:right; overflow-wrap:anywhere; }
+.backup-dialog .backup-confirm { display:flex; align-items:flex-start; line-height:1.5; }
+.backup-confirm input { width:22px; height:22px; flex-shrink:0; accent-color:var(--accent); }
+.backup-dialog :is(button,input):focus-visible,.backup-actions button:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+.backup-dialog button:disabled { opacity:.6; cursor:default; }
+@media(max-width:340px) { .backup-dialog-body { padding:24px 14px; } .backup-preview dl { gap:8px; font-size:13px; } }

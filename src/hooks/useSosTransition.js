@@ -6,11 +6,12 @@ export default function useSosTransition() {
   const [state, setState] = useState(idleSos)
   const [controller] = useState(() => createSosProcess(setState))
   const session = useRef(null)
+  const supportOpen = useRef(false)
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const visibility = () => controller.setPaused(document.hidden)
+    const visibility = () => controller.setPaused(document.hidden || supportOpen.current)
     const reduced = event => controller.setReducedMotion(event.matches)
-    const back = () => { if (session.current) controller.stop() }
+    const back = () => { supportOpen.current = false; if (session.current) controller.stop() }
     document.addEventListener('visibilitychange', visibility)
     preference.addEventListener('change', reduced)
     window.addEventListener('popstate', back)
@@ -41,7 +42,8 @@ export default function useSosTransition() {
   }
   const exit = () => {
     if (session.current && history.state?.sinumoSos === session.current.id) history.back()
+    supportOpen.current = false
     controller.stop()
   }
-  return { ...state, start, exit, active: state.phase !== 'idle', setSkipPause: controller.setSkipPause }
+  return { ...state, start, exit, active: state.phase !== 'idle', setSkipPause: controller.setSkipPause, advancePhrase: controller.advancePhrase, setSupportOpen: value => { supportOpen.current = value; controller.setPaused(value || document.hidden) } }
 }

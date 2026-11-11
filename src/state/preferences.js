@@ -1,4 +1,4 @@
-export const defaultPreferences = { theme: 'system', darkStart: '21:00', darkEnd: '07:00', soundEnabled: false, volume: 70, voiceId: null }
+export const defaultPreferences = { theme: 'system', darkStart: '21:00', darkEnd: '07:00', soundEnabled: false, volume: 70, voiceId: null, autoTutorials: true }
 export const voices = [
   { id: 'female', label: 'Voz femenina', available: false, sampleSrc: null },
   { id: 'male', label: 'Voz masculina', available: false, sampleSrc: null },
@@ -10,6 +10,7 @@ export const validTime = value => typeof value === 'string' && /^(?:[01]\d|2[0-3
 
 export function normalizePreferences(value = {}) {
   return {
+    autoTutorials: typeof value?.autoTutorials === 'boolean' ? value.autoTutorials : true,
     theme: themeModes.includes(value?.theme) ? value.theme : defaultPreferences.theme,
     darkStart: validTime(value?.darkStart) ? value.darkStart : defaultPreferences.darkStart,
     darkEnd: validTime(value?.darkEnd) ? value.darkEnd : defaultPreferences.darkEnd,
@@ -20,6 +21,7 @@ export function normalizePreferences(value = {}) {
 }
 
 export function preferenceErrors(value) {
+  if (value.autoTutorials !== undefined && typeof value.autoTutorials !== 'boolean') return 'Revisa la preferencia de tutoriales.'
   if (!themeModes.includes(value.theme)) return 'Selecciona una opción de apariencia.'
   if (!validTime(value.darkStart) || !validTime(value.darkEnd)) return 'Introduce horas válidas de inicio y término.'
   if (value.darkStart === value.darkEnd) return 'El inicio y el término deben ser diferentes.'

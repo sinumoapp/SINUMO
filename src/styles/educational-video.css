@@ -1,0 +1,20 @@
+.educational-player { display:grid; gap:20px; min-width:0; color:var(--text); font-family:var(--font); }
+.educational-player>.modules-back { justify-self:start; }
+.educational-player header { text-align:center; }
+.educational-eyebrow { color:var(--text-muted); font-size:12px; font-weight:900; letter-spacing:.06em; }
+.educational-video-frame { position:relative; aspect-ratio:16/9; width:100%; min-height:0; overflow:hidden; border:2px solid var(--border); border-radius:24px; background:var(--surface-soft); }
+.educational-video-frame>video,.educational-video-frame>.educational-video-pending { position:absolute; inset:0; width:100%; height:100%; min-height:0; }
+.educational-video-frame video { display:block; width:100%; height:100%; background:#16101e; }
+.educational-video-pending { height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:10px; padding:16px; text-align:center; color:var(--heading); }
+.educational-video-pending strong { font-size:clamp(17px,4vw,24px); }
+.educational-video-pending span { font-size:13px; line-height:1.4; }
+.educational-player-card { display:grid; gap:16px; padding:22px; border:1px solid var(--border); border-radius:24px; background:var(--surface); }
+.educational-player-card p { margin:0; line-height:1.6; }
+.educational-note { color:var(--text-muted); font-size:14px; }
+.educational-rate { display:flex; flex-wrap:wrap; align-items:center; gap:14px; font-weight:800; }
+.educational-rate select { min-height:44px; padding:8px 16px; border:1px solid var(--border); border-radius:22px; background:var(--input-background); color:var(--text); font:inherit; }
+.educational-transcript summary { min-height:44px; cursor:pointer; font-weight:800; }
+.educational-transcript p { white-space:pre-wrap; overflow-wrap:anywhere; }
+.educational-simulation { display:grid; gap:12px; padding-top:12px; border-top:1px dashed var(--border); }
+.educational-simulation span { color:var(--text-muted); font-size:13px; }
+.educational-player :is(button,select,summary,a):focus-visible { outline:3px solid var(--accent); outline-offset:4px; }

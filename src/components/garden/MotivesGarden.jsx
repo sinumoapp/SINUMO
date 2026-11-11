@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import useGuidedTour from '../../hooks/useGuidedTour'
+import SectionTour from '../tours/SectionTour'
+import { gardenTour } from '../../data/guidedTours'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Pencil, Plus, X, Trash2, ChevronLeft, ChevronRight } from 'lucide-react'
 import AnimatedDialog from '../AnimatedDialog'
 import { PixelLandscape, PixelWateringCan } from './PixelGardenArt'
@@ -47,13 +50,17 @@ function DeleteMotive({plant,openerRef,onDismiss,onConfirm}){
     {({close})=><div className="garden-card-body"><h2 id="garden-delete-title">¿Eliminar este motivo?</h2><p className="garden-motive-quote">{plant.text}</p><p className="garden-soft-copy">Se eliminarán este motivo y su planta de tu jardín.</p>{error&&<p role="alert" className="garden-error">{error}</p>}<div className="garden-message-actions"><button className="garden-delete-cancel" type="button" onClick={()=>close()}>Cancelar</button><button type="button" className="garden-delete-confirm" onClick={()=>{if(busy.current)return;busy.current=true;try{onConfirm(plant);close()}catch(failure){busy.current=false;setError(failure.message)}}}>Eliminar</button></div></div>}
   </AnimatedDialog>
 }
-export default function MotivesGarden({onBack,navigationReady=true}){
+export default function MotivesGarden({onBack,navigationReady=true,onMotiveCreated,guidance}){
   const [loaded,setLoaded]=useState(load),[editor,setEditor]=useState(null),[selectedId,setSelectedId]=useState(null)
   const [now,setNow]=useState(Date.now),[createdId,setCreatedId]=useState(null),[confirmDelete,setConfirmDelete]=useState(null)
   const [watering,setWatering]=useState({}),[growing,setGrowing]=useState({}),[departures,setDepartures]=useState([])
   const [announcement,setAnnouncement]=useState(''),[actionError,setActionError]=useState('')
   const viewport=useRef(null),marker=useRef(null),back=useRef(null),opener=useRef(null),timers=useRef(new Map())
   const scroll=useGardenScroll(viewport),garden=loaded.garden
+  const tourScope = useRef(null)
+  const hasFlowers = Boolean(garden?.plants.length), hasWater = Boolean(garden?.plants.some(plant=>needsWater(plant,now)))
+  const tourConfig = useMemo(()=>({...gardenTour, steps: gardenTour.steps.map(step=>step.id==='garden-flowers'&&!hasFlowers ? {...step, allowOverlap:true, message:'Cuando agregues un motivo, su flor aparecerá en esta zona. Podrás tocarla para recordarlo o mantenerla presionada para moverla.'} : step.id==='garden-water'&&!hasWater ? {...step, allowOverlap:true, illustration:PixelWateringCan, illustrationLabel:'Ejemplo de la regadera que aparece cuando una flor necesita agua'} : step)}),[hasFlowers,hasWater])
+  const tour = useGuidedTour({...guidance, tour:tourConfig, scopeRef:tourScope, eligible:Boolean(guidance?.eligible&&navigationReady&&!editor&&!confirmDelete&&!selectedId&&!createdId&&!Object.values(watering).some(Boolean)&&!Object.values(growing).some(Boolean)), ready:Boolean(guidance?.ready&&garden)})
   usePixelEnvironment(viewport)
   useEffect(()=>{
     const previous=document.body.style.overflow,effectTimers=timers.current
@@ -78,7 +85,7 @@ export default function MotivesGarden({onBack,navigationReady=true}){
   const commit=useCallback(action=>{
     const before=readGarden(),previous=before.plants.find(plant=>plant.id===action.id)
     const next=saveGarden(action);setLoaded({garden:next,error:''});setNow(Date.now());setActionError('')
-    if(action.type==='add'){setSelectedId(null);setCreatedId(next.plants.at(-1).id);setAnnouncement('Una nueva semilla. Puedes darle su primer riego ahora.')}
+    if(action.type==='add'){onMotiveCreated?.().catch(()=>{});setSelectedId(null);setCreatedId(next.plants.at(-1).id);setAnnouncement('Una nueva semilla. Puedes darle su primer riego ahora.')}
     else if(action.type==='water'&&previous&&needsWater(previous)){
       const grown=next.plants.find(plant=>plant.id===action.id)
       setWatering(value=>({...value,[action.id]:true}));if(grown.stage>previous.stage)setGrowing(value=>({...value,[action.id]:true}))
@@ -88,7 +95,7 @@ export default function MotivesGarden({onBack,navigationReady=true}){
     }else if(action.type==='move')setAnnouncement('Tu flor tiene un nuevo lugar en el jardín.')
     else if(action.type==='edit')setAnnouncement('Tu motivo se ha actualizado.')
     return next
-  },[])
+  },[onMotiveCreated])
   const move=useCallback((id,position)=>commit({type:'move',id,position}),[commit])
   const failMove=useCallback(message=>{setActionError(message);setAnnouncement(message)},[])
   const drag=useFlowerDrag(viewport,marker,garden?.plants??[],width,move,failMove)
@@ -105,8 +112,9 @@ export default function MotivesGarden({onBack,navigationReady=true}){
     commit({type:'delete',id:plant.id});setSelectedId(null);setDepartures(value=>[...value,plant]);setAnnouncement('El motivo se ha retirado de tu jardín.')
     timers.current.set(`delete-${plant.id}`,setTimeout(()=>{setDepartures(value=>value.filter(item=>item.id!==plant.id));timers.current.delete(`delete-${plant.id}`)},650))
   }
-  return <main className={`motives-garden ${selected?'garden-has-selection':''}`} aria-labelledby="garden-title" data-editor-open={!!editor||!!confirmDelete} onPointerDownCapture={event=>{if(!event.target.closest('.pixel-motive, .garden-motive-message, .garden-dialog'))setSelectedId(null)}} onKeyDown={event=>{if(event.key==='Escape'&&!editor&&!confirmDelete){event.stopPropagation();closeSelection()}}}>
+  return <main ref={tourScope} data-tour-section="garden" className={`motives-garden ${selected?'garden-has-selection':''}`} aria-labelledby="garden-title" data-editor-open={!!editor||!!confirmDelete} onPointerDownCapture={event=>{if(!event.target.closest('.pixel-motive, .garden-motive-message, .garden-dialog, .numo-tour'))setSelectedId(null)}} onKeyDown={event=>{if(event.key==='Escape'&&!tour.active&&!editor&&!confirmDelete){event.stopPropagation();closeSelection()}}}>
     <button ref={back} type="button" className="garden-back" disabled={!navigationReady} aria-label="Volver al inicio de SINUMO" onClick={onBack}><ArrowLeft size={23}/></button>
+    <SectionTour controller={tour} tour={tourConfig} scopeRef={tourScope} disabled={!navigationReady||!!editor||!!confirmDelete||!!selectedId}/>
     <header className="garden-heading"><h1 id="garden-title">Tu jardín de motivos</h1></header>
     {selected&&!editor&&!confirmDelete&&<aside id="garden-motive-message" className="garden-motive-message" tabIndex={-1} aria-label="Motivo seleccionado">
       <button type="button" className="garden-message-close" aria-label="Cerrar motivo" onClick={closeSelection}><X size={18}/></button>
@@ -116,7 +124,7 @@ export default function MotivesGarden({onBack,navigationReady=true}){
       {actionError&&<p role="alert" className="garden-error">{actionError}</p>}
     </aside>}
     {loaded.error&&<div className="garden-storage-error garden-error" role="alert"><p>{loaded.error}</p><button type="button" onClick={()=>setLoaded(load())}>Reintentar</button></div>}
-    <div ref={viewport} className="pixel-viewport" role="region" aria-label="Tu mundo de motivos. Desliza el fondo para explorar. Arrastra las flores para reubicarlas o usa su panel. Las flechas izquierda y derecha, Inicio y Fin recorren el jardín." tabIndex={0} onKeyDown={scroll.key} onPointerDown={scroll.begin} onPointerMove={scroll.move} onPointerUp={scroll.end} onPointerCancel={scroll.end} onLostPointerCapture={event=>{if(event.target===event.currentTarget)scroll.end()}} onClickCapture={scroll.suppress} onClick={event=>{if(!event.target.closest('.pixel-motive'))setSelectedId(null)}}>
+    <div ref={viewport} data-tour-id="garden-scene" data-tour-scroll className="pixel-viewport" role="region" aria-label="Tu mundo de motivos. Desliza el fondo para explorar. Arrastra las flores para reubicarlas o usa su panel. Las flechas izquierda y derecha, Inicio y Fin recorren el jardín." tabIndex={0} onKeyDown={scroll.key} onPointerDown={scroll.begin} onPointerMove={scroll.move} onPointerUp={scroll.end} onPointerCancel={scroll.end} onLostPointerCapture={event=>{if(event.target===event.currentTarget)scroll.end()}} onClickCapture={scroll.suppress} onClick={event=>{if(!event.target.closest('.pixel-motive'))setSelectedId(null)}}>
       <div className="pixel-world" style={{width,'--pixel-far-drift':`${Math.round(width/3*.035)}px`}}>
         {Array.from({length:width/PIXEL_TILE_WIDTH},(_,section)=><div className="pixel-section" key={section} style={{left:section*PIXEL_TILE_WIDTH,'--ambient-phase':`${-section*3}s`}}><PixelLandscape section={section}/></div>)}
         <div ref={marker} className="pixel-landing-marker" aria-hidden="true"/>
@@ -124,7 +132,7 @@ export default function MotivesGarden({onBack,navigationReady=true}){
         {departures.map(plant=><PixelMotive key={`departing-${plant.id}`} plant={plant} departing drag={drag} onSelect={select}/>)}
       </div>
     </div>
-    <footer className="garden-footer"><button type="button" className="garden-primary garden-add" disabled={!garden} onClick={event=>{opener.current=event.currentTarget;setSelectedId(null);setEditor({add:true})}}><Plus size={21}/>Agregar un motivo</button></footer>
+    <footer className="garden-footer"><button type="button" data-tour-id="garden-add" className="garden-primary garden-add" disabled={!garden} onClick={event=>{opener.current=event.currentTarget;setSelectedId(null);setEditor({add:true})}}><Plus size={21}/>Agregar un motivo</button></footer>
     <span className="home-sr-only" role="status" aria-live="polite">{announcement}</span>
     {editor&&garden&&<MotiveEditor key={editor.id??'add'} plant={garden.plants.find(plant=>plant.id===editor.id)} openerRef={opener} onDismiss={()=>setEditor(null)} onCommit={commit}/>}
     {confirmDelete&&<DeleteMotive plant={confirmDelete} openerRef={opener} onDismiss={()=>{setConfirmDelete(null);back.current?.focus({preventScroll:true})}} onConfirm={remove}/>}

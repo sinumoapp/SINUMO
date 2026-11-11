@@ -73,8 +73,8 @@ export default async function verify({assert,send,evaluate,waitFor,pause,writeFi
   }
  }
  for(let tries=0;tries<80;tries++){if(await evaluate(`!!document.querySelector('.sos-completed')`))break;await pause(100)}
- assert.equal(await evaluate(`document.querySelector('.sos-completed h1').textContent`),'Has terminado este momento de calma.')
- await shot('sos-completed');await click('.sos-completed button');await waitFor(`!!document.querySelector('.home-screen')`);await pause(100)
+ assert.equal(await evaluate(`document.querySelector('.sos-completed h1').textContent`),'Has terminado este momento de calma')
+ await shot('sos-completed');await evaluate(`[...document.querySelectorAll('.sos-completed button')].find(e=>e.textContent==='Volver a SINUMO').click()`);await waitFor(`!!document.querySelector('.home-screen')`);await pause(100)
  assert.equal(await evaluate(`document.body.style.overflow`),'');assert.equal(await evaluate(`!!document.querySelector('.sos-experience')`),false)
  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
  await click('.home-nav-sos');await waitFor(`!!document.querySelector('.sos-phrase')`)

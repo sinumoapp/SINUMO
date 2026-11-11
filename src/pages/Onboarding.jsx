@@ -1,3 +1,4 @@
+import TrustedContact from '../components/TrustedContact'
 import OnboardingLayout from '../components/onboarding/OnboardingLayout'
 import ProcessPage from './onboarding/ProcessPage'
 import InstrumentPage from './onboarding/InstrumentPage'
@@ -20,7 +21,7 @@ export default function Onboarding({ state, dispatch, onMenu, storage }) {
     // Solo las acciones que cambian de página disparan un desvanecimiento.
     const next = onboardingReducer(state, action)
     const internal = page === 'readiness' && next.readinessView !== state.readinessView
-    const profileTransition = [page, next.page].some(value => ['personalization', 'welcome', 'dashboard'].includes(value))
+    const profileTransition = [page, next.page].some(value => ['personalization', 'welcome', 'trusted-contact', 'dashboard'].includes(value))
     if (next.page !== page || internal) navigate(() => dispatch(action), internal || profileTransition ? 200 : undefined, page === 'readiness' || profileTransition ? 200 : 0)
     else dispatch(action)
   }
@@ -30,7 +31,7 @@ export default function Onboarding({ state, dispatch, onMenu, storage }) {
       const previous = previousReadinessView(state.readinessView, state.answers.readiness)
       change(previous ? { type: 'readinessNavigate', view: previous } : { type: 'navigate', page: 'process' })
     } else if (page === 'process') menu()
-    else change({ type: 'navigate', page: page === 'welcome' ? 'personalization' : page === 'personalization' ? 'consumption' : 'process' })
+    else change({ type: 'navigate', page: page === 'trusted-contact' ? 'welcome' : page === 'welcome' ? 'personalization' : page === 'personalization' ? 'consumption' : 'process' })
   }
   if (page === 'dashboard') return <ProvisionalDashboard profile={state.profile} consumption={state.consumption} storage={storage} phase={phase} busy={busy} duration={duration} />
   return <OnboardingLayout page={page} phase={phase} busy={busy} duration={duration} focusKey={page === 'readiness' ? state.readinessView : page} onBack={back} onSkip={() => change({ type: 'skip' })}>
@@ -39,6 +40,7 @@ export default function Onboarding({ state, dispatch, onMenu, storage }) {
     {page === 'readiness' && <ReadinessPage answers={state.answers.readiness} view={state.readinessView} consumption={state.consumption} fagerstrom={state.answers.fagerstrom} evaluatedAt={state.readinessEvaluatedAt} dispatch={change} />}
     {page === 'consumption' && <ConsumptionPage values={state.consumption} dispatch={change} />}
     {page === 'personalization' && <PersonalizationPage profile={state.profile} dispatch={change} />}
-    {page === 'welcome' && <WelcomePage profile={state.profile} onBegin={() => change({ type: 'completeOnboarding', completedAt: new Date().toISOString() })} />}
+    {page === 'welcome' && <WelcomePage profile={state.profile} onBegin={() => change({ type: 'continueWelcome' })} />}
+    {page === 'trusted-contact' && <TrustedContact contact={state.profile.trustedContact} onSave={storage?.setTrustedContact ?? (value => dispatch({ type: 'trustedContact', value }))} onboarding onContinue={() => change({ type: 'completeOnboarding', completedAt: new Date().toISOString() })} />}
   </OnboardingLayout>
 }

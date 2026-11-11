@@ -9,9 +9,9 @@
 .pixel-world { position:relative; height:100%; min-width:100%; background:linear-gradient(#afd8ec 0%,#c5e6e8 48%,#d7ead9 85%); user-select:none; -webkit-user-select:none; }
 .pixel-section { position:absolute; width:960px; height:528px; bottom:0; pointer-events:none; }
 .pixel-landscape { display:block; width:960px; height:528px; image-rendering:pixelated; }
-.pixel-plant { position:absolute; z-index:2; width:96px; height:132px; margin:0; padding:0; transform:translateX(-50%); background:transparent; border:0; border-radius:4px; cursor:pointer; -webkit-tap-highlight-color:transparent; scroll-margin-inline:70px; }
+.pixel-plant { position:absolute; z-index:2; width:128px; height:176px; margin:0; padding:0; transform:translateX(-50%); background:transparent; border:0; border-radius:4px; cursor:pointer; -webkit-tap-highlight-color:transparent; scroll-margin-inline:70px; }
 .pixel-plant-birth, .pixel-plant-sway { display:block; width:100%; height:100%; transform-origin:50% 100%; }
-.pixel-flower-art { display:block; width:96px; height:132px; image-rendering:pixelated; overflow:visible; }
+.pixel-flower-art { display:block; width:128px; height:176px; image-rendering:pixelated; overflow:visible; }
 .pixel-plant-new { animation:pixel-birth 1050ms 100ms ease-out both; }
 .pixel-plant-selected .pixel-plant-sway { animation:pixel-sway 2600ms ease-in-out infinite; }
 .pixel-plant-selected::after { content:''; position:absolute; bottom:-5px; left:28px; width:40px; height:3px; background:#9c7db4; box-shadow:4px -3px 0 -1px #d9c0df; }
@@ -62,9 +62,8 @@ body[data-garden-active='true'] .dev-tools-trigger, body[data-garden-active='tru
 .pixel-section[data-in-view='false'] .pixel-ambient,
 .pixel-viewport[data-environment-paused='true'] .pixel-ambient,
 .motives-garden[data-editor-open='true'] .pixel-ambient { animation-play-state:paused; }
-.pixel-plant::before { content:''; position:absolute; z-index:-1; width:60px; height:11px; left:18px; bottom:-2px; background:#416d6859; clip-path:polygon(12% 0,88% 0,88% 25%,100% 25%,100% 75%,88% 75%,88% 100%,12% 100%,12% 75%,0 75%,0 25%,12% 25%); }
-.pixel-plant-selected::before { background:#f7e7b9; box-shadow:0 3px 0 #786488; }
-.pixel-plant-selected::after { bottom:-5px; left:15px; width:66px; height:4px; background:#8562a3; box-shadow:0 3px 0 #ead4eb; }
+.pixel-motive-soil { position:absolute; width:112px; height:35px; left:34px; bottom:-17px; pointer-events:none; image-rendering:pixelated; }
+.pixel-plant-selected::after { bottom:-9px; left:24px; width:80px; height:4px; background:#8562a3; box-shadow:0 3px 0 #ead4eb; }
 .pixel-thirst { border-color:#8193a6; background:#fff7e1; }
 @keyframes pixel-cloud-breeze { from{transform:translateX(-6px)} to{transform:translateX(9px)} }
 @keyframes pixel-tree-breeze { 0%,100%{transform:rotate(-.55deg)} 50%{transform:rotate(.55deg)} }
@@ -78,16 +77,16 @@ body[data-garden-active='true'] .dev-tools-trigger, body[data-garden-active='tru
   .pixel-ambient,.pixel-far-plane { animation:none!important; transform:none!important; }
 }
 /* Motives are foreground characters; labels remain anchored to their stems. */
-.pixel-motive { position:absolute; z-index:3; width:180px; height:132px; transform:translateX(-50%); transition:left 180ms ease,bottom 180ms ease; }
+.pixel-motive { position:absolute; z-index:3; width:180px; height:176px; transform:translateX(-50%); transition:left 180ms ease,bottom 180ms ease; }
 .pixel-transfer { position:relative; width:100%; height:100%; transform-origin:50% 100%; }
 .pixel-motive .pixel-plant { left:50%; bottom:0; touch-action:none; cursor:grab; }
 .pixel-motive-selected { z-index:5; }
-.pixel-motive-caption { position:absolute; z-index:4; bottom:calc(var(--flower-height) + 10px); left:0; width:180px; text-align:center; }
+.pixel-motive-caption { position:absolute; z-index:4; bottom:calc(var(--flower-height) + 14px); left:0; width:180px; text-align:center; }
 .pixel-motive-bubble { position:relative; display:block; width:100%; padding:8px 10px; border:2px solid #9c85ac; border-radius:7px; background:#fff6de; color:#4d3e5c; box-shadow:3px 3px 0 #74617d44; font:800 12px/1.4 Nunito,sans-serif; cursor:pointer; }
 .pixel-motive-bubble::after { content:''; position:absolute; left:calc(50% - 5px); bottom:-7px; width:10px; height:8px; background:#fff6de; border-right:2px solid #9c85ac; border-bottom:2px solid #9c85ac; transform:skewY(35deg); }
 .pixel-motive-bubble span { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
 .pixel-motive-selected .pixel-motive-bubble { border-color:#79528f; background:#ffebbc; box-shadow:3px 3px 0 #92749d; }
-.pixel-water-button { display:grid; place-items:center; width:40px; height:38px; padding:5px; margin:0 auto 5px; border:2px solid #76979e; border-radius:5px; background:#f4f4d9; box-shadow:2px 2px 0 #647e8844; cursor:pointer; }
+.pixel-water-button { display:grid; place-items:center; width:44px; height:44px; padding:6px; margin:0 auto 5px; border:2px solid #76979e; border-radius:5px; background:#f4f4d9; box-shadow:2px 2px 0 #647e8844; cursor:pointer; }
 .pixel-water-button svg { display:block; width:28px; height:26px; }
 .pixel-motive[data-dragging='true'] { transform:translateX(-50%) translate(var(--drag-x,0px),var(--drag-y,0px)); transition:none; z-index:10; pointer-events:none; }
 .pixel-motive[data-dragging='true'] .pixel-transfer { transform:translateY(-16px); animation:pixel-uproot 180ms ease-out; }

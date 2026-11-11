@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { learningPath } from '../data/modules'
+import { contentReward } from '../data/numonedaEconomy'
 const key = 'sinumo:dev:modules:v1'
 const initial = { enabled: true, completed: [], pending: null, selected: 'medical', scroll: 0 }
 function load() {
@@ -24,7 +25,7 @@ export function updateModuleSimulation(action, id) {
   if (action === 'enable') next = { ...snapshot, enabled: id }
   if (action === 'select' && learningPath.some(n => n.id === id)) next = { ...snapshot, selected: id }
   if (action === 'complete') {
-    if (!snapshot.enabled || current?.id !== id) return false
+    if (!snapshot.enabled || snapshot.pending || current?.id !== id) return false
     next = { ...snapshot, completed: [...snapshot.completed, id], pending: id }
   }
   if (action === 'ack') next = { ...snapshot, pending: null }
@@ -38,4 +39,4 @@ export function simulatedStatus(node, state) {
   if (!state.enabled) return node.status
   return state.completed.includes(node.id) ? 'completed' : learningPath[state.completed.length]?.id === node.id ? 'available' : 'locked'
 }
-export const demoRewards = { displayed: [{ type: 'numocoins', amount: 50, previewOnly: true }], granted: [], pendingDefinition: ['medals', 'accessories', 'other'] }
+export const demoRewardsFor = node => contentReward(node, 'simulated')

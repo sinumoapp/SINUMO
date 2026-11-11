@@ -37,17 +37,17 @@ export const PixelLandscape=memo(function PixelLandscape({section}) {
     {Array.from({length:10},(_,i)=><rect key={i} x={(i*37+section*11)%314} y={147+(i*13)%46} width={3+(i%3)} height={2} fill={i%2?'#dfb5b0':'#a17f99'}/>)}
   </svg>
 })
-const flowerColors=[['#a466c6','#e5c6f3'],['#d77e9e','#ffd1dc'],['#49a8a1','#b9edda'],['#d7a343','#ffe1a5']]
+const flowerColors=[['#aa79ce','#ead2fa'],['#d87fa5','#ffd5e5'],['#4baea9','#b9f0e5'],['#d8af54','#ffebad']]
 export const PixelFlower=memo(function PixelFlower({stage,variant=0}) {
   const [petal,light]=flowerColors[variant%4]
   const top=[39,30,23,15,10][stage]
   return <svg className="pixel-flower-art" viewBox="0 0 32 44" shapeRendering="crispEdges" aria-hidden="true">
-    <path d="M8 42h18v2H8Z" fill="#416d68" opacity=".45"/>
-    {stage===0?<><path d="M12 41v-4h2v-2h5v2h2v4Z" fill="#bb915d" stroke="#765e56" strokeWidth="1"/><path d="M15 38v-5h2v-3h3v5h-3v3Z" fill="#80b975"/><path d="M14 37h3v2h-3Z" fill="#f4d7a2"/></>:<>
+    
+    {stage===0?<><path d="M12 41v-4h2v-2h5v2h2v4Z" fill="#bb915d" stroke="#765e56" strokeWidth="1"/><path d="M15 38v-5h2v-3h3v5h-3v3Z" fill="#80b975" stroke="#395c59" strokeWidth="1" paintOrder="stroke fill"/><path d="M17 32v-3h4v4h-2v2h-2Z" fill={petal} stroke="#51465e" strokeWidth="1" paintOrder="stroke fill"/><path d="M18 30h2v2h-2Z" fill={light}/><path d="M14 37h3v2h-3Z" fill="#f4d7a2"/></>:<>
       <path d={`M15 42V${top}h3v${34-top}h-1v8Z`} fill="#3e716b"/>
       <path d="M15 37H9v-2H6v-4h6v2h4Zm2-7h5v-2h4v-4h-6v2h-3Z" fill="#74ad78" stroke="#3e716b" strokeWidth="1" paintOrder="stroke fill"/><path d="M8 32h4v2h-4m13-6h3v-2h-3" fill="#c6df9b"/>
-      {stage===1?<><path d="M15 31h-4v-3H8v-6h4v3h3Zm3 0v-7h3v-3h5v6h-3v4Z" fill="#90c477" stroke="#3e716b" strokeWidth="1" paintOrder="stroke fill"/><rect x="15" y="24" width="3" height="4" fill={petal}/></>:stage===2?<><path d="M11 24v-4H8v-5h6v3h4v-3h6v5h-3v4Z" fill="#90c477" stroke="#3e716b" strokeWidth="1" paintOrder="stroke fill"/><path d="M13 18v-4h2v-3h4v3h2v4Z" fill={petal}/><rect x="15" y="12" width="3" height="3" fill={light}/></>:<g transform={stage===3?'translate(3 7) scale(.8)':undefined}>
-        <path d="M12 20H7v-3H4v-6h4V7h4V3h8v4h4v4h4v6h-4v3h-5v3h-7Z" fill={petal} stroke="#765379" strokeWidth="1" paintOrder="stroke fill"/>
+      {stage===1?<><path d="M15 31h-4v-3H8v-6h4v3h3Zm3 0v-7h3v-3h5v6h-3v4Z" fill="#90c477" stroke="#3e716b" strokeWidth="1" paintOrder="stroke fill"/><path d="M14 28v-5h2v-3h4v3h2v5Z" fill={petal} stroke="#51465e" strokeWidth="1" paintOrder="stroke fill"/><path d="M16 22h3v3h-3Z" fill={light}/></>:stage===2?<><path d="M11 24v-4H8v-5h6v3h4v-3h6v5h-3v4Z" fill="#90c477" stroke="#3e716b" strokeWidth="1" paintOrder="stroke fill"/><path d="M13 18v-4h2v-3h4v3h2v4Z" fill={petal} stroke="#51465e" strokeWidth="1" paintOrder="stroke fill"/><rect x="15" y="12" width="3" height="3" fill={light}/></>:<g transform={stage===3?'translate(3 7) scale(.8)':undefined}>
+        <path d="M12 20H7v-3H4v-6h4V7h4V3h8v4h4v4h4v6h-4v3h-5v3h-7Z" fill={petal} stroke="#51405f" strokeWidth="1" paintOrder="stroke fill"/>
         <path d="M13 4h6v5h-6m-8 8v-5h6v5m11-5h5v5h-5m-9 6h6v4h-6" fill={light}/>
         <path d="M12 10h8v2h2v6h-2v2h-8v-2h-2v-6h2Z" fill="#f0c367"/><path d="M13 11h5v3h-5Z" fill="#fff0b8"/>
       </g>}

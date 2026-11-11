@@ -34,7 +34,7 @@ export default function DailyConsumptionChart({ days, initialConsumption }) {
   const ticks = Array.from({ length: ceiling / step + 1 }, (_, index) => index * step)
   return <>
     <p className="progress-axis-caption">Cigarrillos por día</p>
-    <div className="progress-chart" aria-label="Consumo diario. Usa las flechas izquierda y derecha para consultar las fechas.">
+    <div data-tour-id="progress-chart" className="progress-chart" aria-label="Consumo diario. Usa las flechas izquierda y derecha para consultar las fechas.">
       <ResponsiveContainer width="100%" height="100%" minWidth={0}>
         <BarChart data={days} accessibilityLayer margin={{ top: 18, right: 12, bottom: 6, left: -12 }} barCategoryGap="35%">
           <CartesianGrid vertical={false} stroke="var(--border)" strokeOpacity={0.5} strokeDasharray="3 6" />

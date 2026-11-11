@@ -1,3 +1,4 @@
+import { normalizeTrustedContact } from '../utils/trustedContact.js'
 import { instruments } from '../data/instruments.js'
 import { classifyReadiness, updateReadinessAnswers, readinessEntryView } from './readiness.js'
 import { limitNickname, normalizeProfile } from '../utils/profile.js'
@@ -17,7 +18,7 @@ export function createOnboardingState() {
     consumption: { daily: '', price: '', packSize: '20', startYear: '', stopped: '', quitDate: '' },
     consumptionCompleted: false,
     skipped: { process: false, consumption: false },
-    profile: { avatarId: null, nickname: '', gender: null },
+    profile: { avatarId: null, nickname: '', gender: null, trustedContact: null },
     onboarding: { completed: false, completedAt: null },
   }
 }
@@ -129,14 +130,18 @@ export function onboardingReducer(state, action) {
       const value = action.field === 'nickname' ? limitNickname(action.value) : normalizeProfile({ [action.field]: action.value })[action.field]
       return { ...state, profile: { ...state.profile, [action.field]: value } }
     }
+    case 'trustedContact':
+      return { ...state, profile: { ...state.profile, trustedContact: normalizeTrustedContact(action.value) } }
     case 'continuePersonalization':
       return state.page === 'personalization' && !state.onboarding.completed
         ? { ...state, profile: normalizeProfile(state.profile), page: 'welcome' } : state
+    case 'continueWelcome':
+      return state.page === 'welcome' ? { ...state, page: 'trusted-contact' } : state
     case 'completeOnboarding':
-      if (state.page !== 'welcome' || state.onboarding.completed || !action.completedAt || Number.isNaN(Date.parse(action.completedAt))) return state
+      if (state.page !== 'trusted-contact' || state.onboarding.completed || !action.completedAt || Number.isNaN(Date.parse(action.completedAt))) return state
       return { ...state, page: 'dashboard', profile: normalizeProfile(state.profile), onboarding: { completed: true, completedAt: action.completedAt } }
     case 'skip': {
-      if (['personalization', 'welcome', 'dashboard'].includes(state.page)) return state
+      if (['personalization', 'welcome', 'trusted-contact', 'dashboard'].includes(state.page)) return state
       const stage = state.page === 'consumption' ? 'consumption' : 'process'
       return { ...state, page: stage === 'process' ? 'consumption' : 'personalization', skipped: { ...state.skipped, [stage]: true } }
     }

@@ -1,11 +1,11 @@
 export const SOS_DURATION = 800
 export const SOS_PHRASES = ['Prueba 1', 'Prueba 2', 'Prueba 3', 'Prueba 4']
-export const SOS_TIMING = { phraseEnter: 1500, phraseHold: 2500, phraseExit: 1500, inhale: 4000, pause: 2000, exhale: 6000, cycles: 3 }
+export const SOS_TIMING = { phraseEnter: 600, phraseHold: 1500, phraseExit: 600, inhale: 4000, pause: 2000, exhale: 6000, cycles: 3 }
 export const idleSos = { phase: 'idle', paused: false, skipPause: false }
 
 // One cancellable timer for the complete sequence; no rendering or persistence rules.
 export function createSosProcess(onChange, { schedule = setTimeout, cancel = clearTimeout, now = () => performance.now() } = {}) {
-  let state = { ...idleSos }, timer = null, continuation = null, due = 0, remaining = 0, reduced = false, generation = 0
+  let state = { ...idleSos }, timer = null, continuation = null, due = 0, remaining = 0, reduced = false, generation = 0, lastAdvance = -Infinity
   const emit = patch => { state = { ...state, ...patch }; onChange(state) }
   const clear = () => { generation++; if (timer !== null) cancel(timer); timer = null }
   const arm = (duration, next) => {
@@ -40,9 +40,16 @@ export function createSosProcess(onChange, { schedule = setTimeout, cancel = cle
     start(origin, reducedMotion = false) {
       if (state.phase !== 'idle') return false
       reduced = reducedMotion
-      state = { ...idleSos }
+      state = { ...idleSos }; lastAdvance = -Infinity
       emit({ phase: 'entering', origin })
       arm(reduced ? 0 : SOS_DURATION, () => phrase(0))
+      return true
+    },
+    advancePhrase() {
+      if (state.phase !== 'phrases' || state.paused || state.phraseStep === 'leaving' || now() - lastAdvance < 900) return false
+      lastAdvance = now()
+      // Leave gently, cancelling the previous step before scheduling the next.
+      phrase(state.phraseIndex, 'leaving')
       return true
     },
     stop() { clear(); continuation = null; state = { ...idleSos }; onChange(state) },

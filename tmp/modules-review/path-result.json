@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "widths": [
+    320,
+    360,
+    390,
+    1280
+  ],
+  "nodes": 9,
+  "fullSequence": true,
+  "reloadRecovery": true,
+  "duplicateCompletionPrevented": true,
+  "reset": true,
+  "indexedDBUnchanged": true,
+  "consoleErrors": []
+}

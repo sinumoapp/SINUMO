@@ -1,3 +1,9 @@
+import { initializeWallet, loadWallet, rewardFirstMotive, purchaseCosmetic, equipCosmetic } from '../services/numonedaWallet'
+import { readGarden } from '../services/motivesGarden'
+import { saveGuidedTour } from '../services/indexedDb'
+import { tourKey } from '../state/guidedTours'
+import { normalizeTrustedContact } from '../utils/trustedContact'
+import { saveTrustedContact } from '../services/indexedDb'
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { createOnboardingState, onboardingReducer } from '../state/onboarding'
 import { createOnboardingSnapshot } from '../services/onboardingPersistence'
@@ -9,6 +15,8 @@ import { getNumoTip } from '../data/numoTips'
 import { normalizeProfile } from '../utils/profile'
 import { serializeDateOnly } from '../utils/dateOnly'
 import { createReferencePeriod, prepareDailyRecord } from '../state/tracking'
+import { acquireDataSession } from '../services/dataSession'
+import { recoverIfNeeded } from '../services/backupRecoveryStartup'
 
 export function restoreOnboarding(snapshot) {
   const initial = createOnboardingState()
@@ -17,7 +25,7 @@ export function restoreOnboarding(snapshot) {
   const clinical = snapshot.clinical ?? {}
   const progress = snapshot.onboarding ?? {}
   const completed = progress.completed === true && Boolean(progress.completedAt)
-  const pages = ['process', 'fagerstrom', 'richmond', 'readiness', 'consumption', 'personalization', 'welcome']
+  const pages = ['process', 'fagerstrom', 'richmond', 'readiness', 'consumption', 'personalization', 'welcome', 'trusted-contact']
   return {
     ...initial, answers: { ...initial.answers, ...clinical.answers }, results: { ...initial.results, ...clinical.results },
     completed: { ...initial.completed, ...clinical.completed }, readinessStage: clinical.readinessStage ?? null,
@@ -38,15 +46,18 @@ export default function useSinumoStore(onReady) {
   const [loadAttempt, setLoadAttempt] = useState(0)
   const [saveStatus, setSaveStatus] = useState('idle')
   const [saveError, setSaveError] = useState('')
-  const [data, setData] = useState({ metadata: null, periods: [], records: [], favorites: [], preferences: normalizePreferences(), achievements: [], notifications: [] })
+  const [data, setData] = useState({ metadata: null, periods: [], records: [], favorites: [], preferences: normalizePreferences(), achievements: [], notifications: [], tours: {}, wallet: { balance: 0, transactions: [], inventory: [], purchases: [], educationProgress: [] } })
+  const [coinQueue, setCoinQueue] = useState([])
   const [streakQueue, setStreakQueue] = useState([])
   const [achievementQueue, setAchievementQueue] = useState([])
   const [resetting, setResetting] = useState(false)
   const resetLock = useRef(false)
+  const backupLock = useRef(false)
   const metadata = useRef(null), periods = useRef([]), queue = useRef(Promise.resolve()), pending = useRef(0)
   const failures = useRef(new Map())
 
   const enqueue = useCallback((task, key = 'onboarding') => {
+    if (backupLock.current) return Promise.reject(new Error('Espera a que termine la operación de respaldo.'))
     if (resetLock.current) return Promise.reject(new Error('El restablecimiento está en curso.'))
     pending.current++
     setSaveStatus('saving')
@@ -83,12 +94,18 @@ export default function useSinumoStore(onReady) {
 
   useEffect(() => {
     let active = true
-    loadLocalData().then(loaded => {
+    acquireDataSession().then(recoverIfNeeded).then(loadLocalData).then(async loaded => {
+      let hasMotives = null
+      try { hasMotives = readGarden().plants.length > 0 } catch { /* Preserve unreadable garden data. */ }
+      await initializeWallet(hasMotives)
+      const recovered = await rewardFirstMotive()
+      const wallet = await loadWallet()
       if (!active) return
       const restored = restoreOnboarding(loaded.snapshot)
       const info = loaded.metadata ?? { profileCreatedAt: new Date().toISOString(), trackingStartedOn: null }
       metadata.current = info; periods.current = loaded.periods
-      setData({ metadata: info, periods: loaded.periods, records: loaded.records, favorites: loaded.favorites, preferences: normalizePreferences(loaded.preferences), achievements: loaded.achievements, notifications: loaded.notifications })
+      setData({ metadata: info, periods: loaded.periods, records: loaded.records, favorites: loaded.favorites, preferences: normalizePreferences(loaded.preferences), achievements: loaded.achievements, notifications: loaded.notifications, tours: loaded.tours, wallet })
+      if (recovered.length) setCoinQueue(previous => [...previous, ...recovered])
       dispatch({ type: 'restoreLocalState', value: restored })
       setReady(true); setLoadError(''); onReady(restored)
     }).catch(error => { if (active) setLoadError(error.message || 'No se pudieron leer tus datos locales.') })
@@ -106,7 +123,12 @@ export default function useSinumoStore(onReady) {
         info = { ...info, trackingStartedOn: start }
         if (!references.length) references = [createReferencePeriod(state.consumption, start)]
       }
-      await saveOnboardingData(snapshot, info, references)
+      const rewards = await saveOnboardingData(snapshot, info, references)
+      if (state.onboarding.completed) {
+        const wallet = await loadWallet()
+        setData(previous => ({ ...previous, wallet }))
+      }
+      if (rewards.length) setCoinQueue(previous => [...previous, ...rewards])
       await reconcileAchievements()
       metadata.current = info; periods.current = references
       setData(previous => ({ ...previous, metadata: info, periods: references }))
@@ -114,19 +136,24 @@ export default function useSinumoStore(onReady) {
   }, [state, ready, enqueue, resetting, reconcileAchievements])
 
   const saveRecord = async (values, confirmed, { deferCelebrations = false } = {}) => {
+    if (backupLock.current) throw new Error('Espera a que termine la operación de respaldo.')
     const existing = data.records.find(record => record.date === values.date)
     const record = prepareDailyRecord(values, existing, data.periods, data.metadata, confirmed)
-    const achievements = []
+    const achievements = [], coins = []
     let increase = null, presented = false
     await enqueue(async () => {
       const event = await saveDailyRecord(record)
-      increase ??= event
+      increase ??= event.increase
+      coins.push(...event.rewards)
+      const wallet = await loadWallet()
+      setData(previous => ({ ...previous, wallet }))
       setData(previous => ({ ...previous, records: [...previous.records.filter(item => item.date !== record.date), record].sort((a, b) => b.date.localeCompare(a.date)) }))
       await reconcileAchievements(['first-consumption-log', 'first-emotion-log', 'seven-recorded-days'], achievements)
     }, `daily:${record.date}`)
     const present = () => {
       if (presented) return
       presented = true
+      if (coins.length) setCoinQueue(previous => [...previous, ...coins])
       if (increase) setStreakQueue(previous => [...previous, increase])
       if (achievements.length) setAchievementQueue(previous => [...previous, ...achievements])
     }
@@ -134,7 +161,7 @@ export default function useSinumoStore(onReady) {
     present()
     return record
   }
-  const guardedDispatch = useCallback(action => { if (!resetLock.current) dispatch(action) }, [])
+  const guardedDispatch = useCallback(action => { if (!resetLock.current && !backupLock.current) dispatch(action) }, [])
   const setPreferences = async value => {
     const error = preferenceErrors(value)
     if (error) throw new Error(error)
@@ -160,6 +187,7 @@ export default function useSinumoStore(onReady) {
     }, 'numo:first-open')
   }
   const resetForDevelopment = import.meta.env.DEV ? async () => {
+    if (backupLock.current) throw new Error('Espera a que termine la operación de respaldo.')
     if (resetLock.current) throw new Error('El restablecimiento ya está en curso.')
     if (!ready) throw new Error('Espera a que termine la lectura de los datos antes de restablecerlos.')
     resetLock.current = true; setResetting(true)
@@ -176,9 +204,44 @@ export default function useSinumoStore(onReady) {
       throw error
     }
   } : undefined
-  return { state, dispatch: guardedDispatch, ready, loadError, retryLoad: () => setLoadAttempt(value => value + 1), data, saveRecord,
+  const setTourStatus = useCallback((tour, status) => enqueue(async () => {
+    const record = await saveGuidedTour(tour, status)
+    setData(previous => ({ ...previous, tours: { ...previous.tours, [tourKey(tour)]: record } }))
+  }, `tour:${tourKey(tour)}`), [enqueue])
+  const onMotiveCreated = useCallback(() => enqueue(async () => {
+    const rewards = await rewardFirstMotive()
+    const wallet = await loadWallet()
+    setData(previous => ({ ...previous, wallet }))
+    if (rewards.length) setCoinQueue(previous => [...previous, ...rewards])
+  }, 'wallet:first-motive'), [enqueue])
+  const runBackup = async (task, { reloading = false } = {}) => {
+    if (backupLock.current || resetLock.current) throw new Error('Espera a que termine la operación actual.')
+    backupLock.current = true
+    let keepLocked = false
+    try {
+      await queue.current
+      if (failures.current.size) throw new Error('Resuelve los errores de guardado antes de crear o restaurar un respaldo.')
+      const result = await task()
+      keepLocked = reloading
+      return result
+    } catch (error) {
+      keepLocked = error.recoveryRequired === true
+      throw error
+    } finally { if (!keepLocked) backupLock.current = false }
+  }
+  return { runBackup, coinQueue, dismissCoins: id => setCoinQueue(previous => previous.filter(entry => entry.id !== id)), onMotiveCreated,
+    purchaseCosmetic: id => enqueue(async () => { const wallet = await purchaseCosmetic(id); setData(previous => ({ ...previous, wallet })) }, `purchase:${id}`),
+    equipCosmetic: (id, value) => enqueue(async () => { const wallet = await equipCosmetic(id, value); setData(previous => ({ ...previous, wallet })) }, `equip:${id}`),
+    state, dispatch: guardedDispatch, ready, loadError, retryLoad: () => setLoadAttempt(value => value + 1), data, saveRecord,
     streakQueue, dismissStreak: key => setStreakQueue(previous => previous.filter(event => event.key !== key)),
     resetting, resetForDevelopment, setFavorite, setPreferences, achievementQueue, openNumoTip,
+    setTourStatus,
+    setTrustedContact: async value => {
+      const contact = normalizeTrustedContact(value)
+      if (value !== null && !contact) throw new Error('Revisa el nombre y el teléfono del contacto.')
+      await enqueue(() => saveTrustedContact(contact), 'trusted-contact')
+      guardedDispatch({ type: 'trustedContact', value: contact })
+    },
     dismissAchievement: () => setAchievementQueue(previous => previous.slice(1)),
     readNotification: id => enqueue(async () => {
       await markNotificationRead(id)
@@ -186,7 +249,7 @@ export default function useSinumoStore(onReady) {
     }, `notification:${id}`),
     deleteNotifications: () => enqueue(async () => {
       await clearNotifications()
-      setData(previous => ({ ...previous, notifications: [] }))
+      setData(previous => ({ ...previous, notifications: [], tours: {}, wallet: { balance: 0, transactions: [], inventory: [], purchases: [], educationProgress: [] } }))
     }, 'notifications'),
     saveStatus, saveError, retrySave: () => { for (const [key, failure] of failures.current) enqueue(failure.task, key).catch(() => {}) } }
 }

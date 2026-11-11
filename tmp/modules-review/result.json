@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "widths": [
+    320,
+    360,
+    390
+  ],
+  "modules": 3,
+  "milestones": 6,
+  "indexedDBUnchanged": true,
+  "consoleErrors": []
+}

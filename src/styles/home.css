@@ -57,6 +57,10 @@
 .home-module-icon svg { width: 46px; height: 46px; }
 .home-module-lock { color: #998ba9; }
 .home-module-lock svg { width: 32px; height: 32px; }
+.home-next-module { display: block; width: 100%; text-align: left; color: inherit; cursor: pointer; font: inherit; }
+.home-next-module:focus-visible { outline: 3px solid var(--purple); outline-offset: 4px; }
+.home-module-hint { display: block; position: relative; margin: 10px 16px 0; color: var(--purple-dark); font-weight: 800; }
+.home-module-simulation { display: block; margin-top: 5px; color: var(--purple-dark); font-weight: 800; }
 .home-tag { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; font-size: 12px; font-weight: 800; line-height: 1.4; color: #63447e; background: #e6d7f8; border-radius: 20px; }
 .home-tag svg { width: 16px; height: 16px; flex-shrink: 0; }
 .home-card .home-leaves { position: absolute; bottom: -4px; left: -5px; width: 50px; height: 65px; color: #9fd8d5; opacity: .65; pointer-events: none; }

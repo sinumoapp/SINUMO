@@ -1,0 +1,48 @@
+﻿.numo-dressing { --dress-sky-top:#c8f3f8; --dress-sky-bottom:#9de4ef; --dress-panel:#f0fbfc; --dress-edge:#92cedc; --dress-grid:#67bcd922; --dress-ink:#294e68; --dress-platform:#f7ffff; display:grid; gap:12px; width:100%; max-width:640px; margin-inline:auto; color:var(--text); }
+.numo-dressing>.numo-dressing-header { display:flex; align-items:center; gap:10px; text-align:left; }
+.numo-dressing-header h1 { flex:1; font-size:clamp(23px,5vw,30px); margin:0; letter-spacing:.02em; }
+.numo-back { display:grid; place-items:center; flex:0 0 40px; width:40px; height:44px; padding:0; border:1px solid var(--border); border-radius:16px; color:var(--heading); background:var(--surface); cursor:pointer; }
+.numo-wallet { display:flex; align-items:center; gap:6px; padding:7px 10px; border:1px solid #c5a66e; border-radius:20px; background:var(--surface); }
+.numo-wallet .numoneda-icon { width:30px; height:30px; }.numo-wallet strong { display:block; color:var(--heading); font-size:22px; line-height:1; }.numo-wallet span { font-size:8px; font-weight:900; letter-spacing:.02em; }
+.numo-help-button { display:flex; align-items:center; gap:8px; width:100%; min-height:44px; padding:7px 12px; border:1px solid var(--border); border-radius:18px; color:var(--heading); background:var(--surface); font:800 12px var(--font); text-align:left; cursor:pointer; }
+.numo-help-button .numoneda-icon { width:25px; height:25px; }.numo-help-button span { flex:1; }
+.numo-dressing-shell { overflow:hidden; border:1px solid var(--dress-edge); border-radius:28px; background:var(--dress-panel); box-shadow:var(--shadow); }
+.numo-digital-stage { position:relative; isolation:isolate; display:grid; place-items:center; height:clamp(264px,76vw,344px); overflow:hidden; background:radial-gradient(ellipse at 50% 40%,#ffffffa6 0%,#ffffff00 58%),linear-gradient(155deg,var(--dress-sky-top),var(--dress-sky-bottom)); }
+.numo-digital-stage::before { content:''; position:absolute; z-index:-1; inset:0; background-image:linear-gradient(var(--dress-grid) 1px,transparent 1px),linear-gradient(90deg,var(--dress-grid) 1px,transparent 1px); background-size:42px 42px; }
+.numo-digital-stage::after { content:''; position:absolute; z-index:-1; left:-20%; right:-20%; bottom:-85px; height:160px; border:1px solid #67bcd947; border-radius:50%; background:#c8f3f84a; }
+.numo-digital-lines { position:absolute; inset:0; width:100%; height:100%; color:#67bcd9; opacity:.45; pointer-events:none; }
+.numo-scene-label { position:absolute; top:16px; left:18px; font-size:9px; font-weight:900; letter-spacing:.12em; color:var(--dress-ink); opacity:.8; }
+.numo-preview-cancel { position:absolute; z-index:4; top:8px; right:8px; display:grid; place-items:center; width:44px; height:44px; border:1px solid var(--dress-edge); border-radius:50%; color:var(--dress-ink); background:var(--dress-panel); }
+.numo-stage-avatar { position:relative; z-index:2; width:clamp(190px,62vw,280px); max-width:80%; margin-bottom:32px; animation:numo-dressing-float 4600ms ease-in-out infinite; }
+.numo-stage-avatar .numo-frame { width:100%; max-width:100%; padding:0; }.numo-stage-avatar .numo-image { width:100%; height:auto; }
+.numo-platform { position:absolute; left:50%; bottom:19px; width:min(76%,330px); height:54px; transform:translateX(-50%); border:3px solid #63d8d3; border-radius:50%; background:linear-gradient(var(--dress-platform),#b5e8ef); box-shadow:0 7px 0 #67bcd952,0 13px 13px #296b7c21; }
+.numo-platform::before { content:''; position:absolute; inset:6px 9px; border:1px solid #67bcd9; border-radius:50%; }
+.numo-platform i { position:absolute; inset:-4px -12px; border-radius:50%; background:radial-gradient(ellipse,#ffffff6b,transparent 68%); animation:numo-platform-light 1300ms ease-out both; }
+.numo-category-bar { display:flex; gap:6px; width:100%; max-width:100%; overflow-x:auto; padding:10px 8px; scrollbar-width:thin; background:linear-gradient(var(--dress-sky-bottom),var(--dress-panel)); border-bottom:1px solid var(--dress-edge); }
+.numo-category { flex:1 0 58px; min-width:0; min-height:70px; display:grid; place-items:center; gap:4px; padding:6px 3px; border:2px solid transparent; border-radius:17px; color:var(--dress-ink); background:transparent; font:800 10px var(--font); cursor:pointer; }
+.numo-category svg { width:27px; height:27px; }.numo-category.is-active { border-color:var(--accent); background:var(--surface); color:var(--heading); box-shadow:0 3px 0 #7535c51c; }
+.numo-items-panel { padding:15px 12px 18px; min-height:205px; }
+.numo-items-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }.numo-items-heading h2 { margin:0; font-size:17px; color:var(--heading); }.numo-items-heading>span { font-size:10px; color:var(--text-muted); }
+.numo-items-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; list-style:none; margin:0; padding:0; animation:numo-category-enter 160ms ease both; }
+.numo-item { min-width:0; border:2px solid var(--dress-edge); border-radius:18px; background:var(--surface); transition:border-color 120ms,transform 120ms; }.numo-item.is-selected { border-color:var(--accent); transform:scale(1.015); }
+.numo-item-preview { display:grid; justify-items:center; gap:7px; width:100%; min-height:148px; padding:12px 8px; border:0; border-radius:16px; background:transparent; color:var(--heading); font:inherit; cursor:pointer; }
+.numo-item-preview:disabled { opacity:1; cursor:default; }.numo-item-visual { position:relative; display:grid; place-items:center; width:100%; height:64px; border-radius:12px; background:var(--surface-soft); }
+.numo-item-visual img { width:100%; height:100%; object-fit:contain; }.numo-item-placeholder { width:36px; height:36px; opacity:.45; }.numo-item-lock { position:absolute; bottom:5px; right:5px; color:var(--text-muted); }
+.numo-item-preview>strong { font-size:12px; overflow-wrap:anywhere; }.numo-item-state { display:inline-flex; align-items:center; gap:3px; color:var(--text-muted); font-size:10px; }
+.numo-items-note { margin:12px 0 0; color:var(--text-muted); font-size:12px; line-height:1.5; }
+.numo-item-action { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-top:14px; padding-top:14px; border-top:1px solid var(--dress-edge); }.numo-item-action strong,.numo-item-action span { display:block; }.numo-item-action span { margin-top:4px; color:var(--text-muted); font-size:12px; }.numo-item-action .button { min-height:44px; padding:10px 16px; font-size:13px; }
+.numo-utility { padding:10px 4px; border-bottom:1px solid var(--border); font-size:13px; }.numo-utility summary { display:flex; align-items:center; gap:8px; min-height:44px; color:var(--heading); font-weight:800; cursor:pointer; }.numo-utility summary>.numoneda-icon { width:21px; height:21px; }.numo-utility summary>span { margin-left:auto; }.numo-utility li { margin-bottom:10px; }.numo-utility button { min-height:44px; padding:6px 10px; border:1px solid var(--border); border-radius:18px; color:var(--heading); background:var(--surface); font:inherit; }
+.numoneda-history li { display:grid; grid-template-columns:1fr auto; gap:8px; margin:14px 0; }.numoneda-history time { grid-column:1/-1; font-size:11px; color:var(--text-muted); }
+.numoneda-help-dialog { width:min(410px,calc(100% - 28px)); max-height:calc(100dvh - 32px); margin:auto; padding:25px 20px; overflow-y:auto; border:1px solid var(--border); border-radius:28px; background:var(--surface); color:var(--text); box-shadow:var(--shadow); font-family:var(--font); }
+.numoneda-help-dialog::backdrop { background:var(--overlay); }.numoneda-help-dialog h2 { max-width:calc(100% - 24px); margin:10px 14px 22px 0; font-size:24px; line-height:1.3; color:var(--heading); }
+.numo-help-close { position:absolute; top:8px; right:8px; display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:var(--surface-soft); color:var(--heading); cursor:pointer; }
+.numoneda-help-dialog ul { list-style:none; padding:0; margin:0; }.numoneda-help-dialog li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 0; border-bottom:1px solid var(--border); font-size:14px; line-height:1.4; }.numoneda-help-dialog li strong { flex-shrink:0; color:var(--heading); }
+.numoneda-help-dialog p { margin:16px 0 0; color:var(--text-muted); font-size:12px; line-height:1.5; }
+.numo-dressing :is(button,summary,[role='tabpanel']):focus-visible,.numoneda-help-dialog button:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+.numo-dressing-error { color:var(--danger-text); }
+:root[data-theme='dark'] .numo-dressing { --dress-sky-top:#193e52; --dress-sky-bottom:#286378; --dress-panel:#203443; --dress-edge:#448b9e; --dress-grid:#67bcd926; --dress-ink:#d6f7fa; --dress-platform:#d8f4f7; }
+:root[data-theme='dark'] .numo-digital-stage { background:radial-gradient(ellipse at 50% 40%,#a9e6ed30,transparent 60%),linear-gradient(155deg,var(--dress-sky-top),var(--dress-sky-bottom)); }
+@keyframes numo-dressing-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-3px); } }
+@keyframes numo-platform-light { from { opacity:.2; } to { opacity:.6; } }
+@keyframes numo-category-enter { from { opacity:.5; transform:translateY(3px); } to { opacity:1; transform:none; } }
+@media(prefers-reduced-motion:reduce) { .numo-stage-avatar,.numo-platform i,.numo-items-grid { animation:none; }.numo-item { transition:none; transform:none; } }

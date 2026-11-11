@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "migration": "2→3",
+  "modes": 4,
+  "widths": [
+    320,
+    360,
+    390
+  ],
+  "preferencePersists": true,
+  "soundPersists": true,
+  "earlyTheme": "dark",
+  "scheduledTimers": 1,
+  "noSecondPolling": true,
+  "otherDataUnchanged": true,
+  "consoleErrors": []
+}

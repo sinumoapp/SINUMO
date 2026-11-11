@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import TrustedContact from '../TrustedContact'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { defaultPreferences, preferenceErrors, voices } from '../../state/preferences'
 import HomeIcon from './HomeIcon'
 import '../../styles/settings.css'
@@ -9,8 +10,9 @@ const modes = [
   ['system', 'device', 'Automático según el dispositivo', 'Sigue la apariencia de tu dispositivo.'],
   ['schedule', 'clock', 'Horario personalizado', 'Elige cuándo comenzar y terminar el modo oscuro.'],
 ]
+const BackupSettings = lazy(() => import('../backup/BackupSettings'))
 
-export default function SettingsPage({ preferences = defaultPreferences, onSave, onBack }) {
+export default function SettingsPage({ preferences = defaultPreferences, onSave, onBack, contact, onSaveContact, runBackup }) {
   const [draft, setDraft] = useState(preferences)
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState('')
@@ -29,7 +31,14 @@ export default function SettingsPage({ preferences = defaultPreferences, onSave,
   return <section className="settings-page">
     <button type="button" className="settings-back" onClick={onBack}>← Atrás</button>
     <header><h1 tabIndex={-1}>CONFIGURACIÓN</h1><p>Adapta tu espacio SINUMO.</p></header>
+    <TrustedContact contact={contact} onSave={onSaveContact}/>
+    <Suspense fallback={<p role="status">Cargando respaldo y recuperación…</p>}><BackupSettings runBackup={runBackup}/></Suspense>
     <form className="settings-form" onSubmit={save}>
+      <section className="home-card settings-tutorials" aria-labelledby="settings-tutorials-title">
+        <h2 id="settings-tutorials-title">NUMO te acompaña</h2>
+        <label className="settings-sound-toggle"><span><strong>Mostrar tutoriales automáticamente</strong><small>Los recorridos nuevos te presentan cada sección. Puedes repetirlos desde «Ver tutorial» en Inicio, Mi jardín, Módulos y Mi progreso.</small></span><input type="checkbox" role="switch" name="autoTutorials" checked={draft.autoTutorials !== false} disabled={saving} onChange={event => change({ autoTutorials: event.target.checked })}/></label>
+        <button type="submit" className="button button--primary" disabled={saving || Boolean(validation)}>{saving ? 'Guardando…' : 'Guardar tutoriales'}</button>
+      </section>
       <section className="home-card settings-appearance">
       <fieldset disabled={saving}><legend>Apariencia</legend><p id="appearance-help">Elige una opción y pulsa Guardar apariencia para aplicarla en toda la aplicación.</p>
         <div className="settings-modes" role="radiogroup" aria-label="Tema de la aplicación" aria-describedby="appearance-help">{modes.map(([id, icon, label, help]) => <label key={id} className="settings-mode">

@@ -1,0 +1,13 @@
+﻿.trusted-contact { width:min(100%,520px); margin:24px auto; color:inherit; font-family:Nunito,sans-serif; }
+.trusted-contact h1 { font-size:clamp(26px,6vw,36px); line-height:1.25; }
+.trusted-contact p { line-height:1.55; }
+.trusted-contact form,.trusted-contact label,.contact-call { display:grid; gap:12px; }
+.trusted-contact label { font-weight:800; }
+.trusted-contact input { width:100%; min-height:52px; border:2px solid #a38ab8; border-radius:14px; padding:12px 16px; background:#fffafc; color:#514465; font:inherit; }
+.trusted-contact button,.contact-primary { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:48px; margin:6px; padding:12px 20px; border:1px solid currentColor; border-radius:24px; color:inherit; background:transparent; font:800 16px Nunito,sans-serif; cursor:pointer; text-decoration:none; }
+.trusted-contact .contact-primary { color:#fff; background:#78569d; border-color:#78569d; }
+.contact-call { overflow-wrap:anywhere; }
+.contact-call p { font-size:14px; }
+.contact-call .contact-primary { background:#78569d; color:white; }
+.trusted-contact :is(input,button,a):focus-visible,.contact-call a:focus-visible { outline:3px solid currentColor; outline-offset:4px; }
+.contact-confirm { padding:16px; border:1px solid currentColor; border-radius:16px; }

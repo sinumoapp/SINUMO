@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "migration": "1→2",
+  "favorites": [
+    {
+      "id": "numo-001"
+    },
+    {
+      "id": "numo-007"
+    }
+  ],
+  "emotion": "sad",
+  "widgetEntries": 7,
+  "consoleErrors": []
+}

@@ -1,12 +1,14 @@
-import { reductionStreak } from '../state/tracking.js'
+import { reductionStreak, isConfirmedRecord } from '../state/tracking.js'
+import { rewardInTransaction } from '../state/numonedaWallet.js'
 import { serializeDateOnly } from '../utils/dateOnly.js'
 import { achievementDefinitions } from '../data/achievements.js'
+import { createTourRecord, tourKey } from '../state/guidedTours.js'
 export const DATABASE_NAME = 'sinumo-local'
-export const DATABASE_VERSION = 4
-const stores = ['profile', 'clinical', 'consumption', 'referencePeriods', 'dailyRecords', 'episodes', 'onboarding', 'metadata', 'favoriteTips', 'preferences', 'achievements', 'notifications', 'notificationEvents']
+export const DATABASE_VERSION = 5
+const stores = ['profile', 'clinical', 'consumption', 'referencePeriods', 'dailyRecords', 'episodes', 'onboarding', 'metadata', 'favoriteTips', 'preferences', 'achievements', 'notifications', 'notificationEvents', 'walletTransactions', 'walletClaims', 'walletPurchases', 'walletInventory', 'educationProgress']
 let connection
 
-function openDatabase() {
+export function openDatabase() {
   if (!globalThis.indexedDB) return Promise.reject(new Error('Este navegador no permite almacenamiento IndexedDB.'))
   if (!connection) connection = new Promise((resolve, reject) => {
     let blocked = false
@@ -27,8 +29,8 @@ function openDatabase() {
   return connection
 }
 
-const requestResult = request => new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error) })
-const completedTransaction = transaction => new Promise((resolve, reject) => {
+export const requestResult = request => new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error) })
+export const completedTransaction = transaction => new Promise((resolve, reject) => {
   transaction.oncomplete = resolve
   transaction.onabort = () => reject(transaction.error ?? new Error('La transacción de guardado fue cancelada.'))
   transaction.onerror = () => reject(transaction.error ?? new Error('No se pudo completar la transacción.'))
@@ -39,18 +41,39 @@ export async function loadLocalData() {
   const transaction = db.transaction(stores, 'readonly')
   const done = completedTransaction(transaction)
   const keys = ['profile', 'clinical', 'consumption', 'onboarding', 'metadata']
-  const values = await Promise.all([...keys.map(key => requestResult(transaction.objectStore(key).get('current'))), requestResult(transaction.objectStore('referencePeriods').getAll()), requestResult(transaction.objectStore('dailyRecords').getAll()), requestResult(transaction.objectStore('favoriteTips').getAll()), requestResult(transaction.objectStore('preferences').get('current')), requestResult(transaction.objectStore('achievements').getAll()), requestResult(transaction.objectStore('notifications').getAll()), requestResult(transaction.objectStore('metadata').get('achievementEvidence')), done])
-  const [profile, clinical, consumption, onboarding, metadata, periods, records, favorites, preferences, achievements, notifications, evidence] = values
+  const values = await Promise.all([...keys.map(key => requestResult(transaction.objectStore(key).get('current'))), requestResult(transaction.objectStore('referencePeriods').getAll()), requestResult(transaction.objectStore('dailyRecords').getAll()), requestResult(transaction.objectStore('favoriteTips').getAll()), requestResult(transaction.objectStore('preferences').get('current')), requestResult(transaction.objectStore('achievements').getAll()), requestResult(transaction.objectStore('notifications').getAll()), requestResult(transaction.objectStore('metadata').get('achievementEvidence')), requestResult(transaction.objectStore('metadata').get('guided-tours')), done])
+  const [profile, clinical, consumption, onboarding, metadata, periods, records, favorites, preferences, achievements, notifications, evidence, tours] = values
   return {
     snapshot: onboarding ? { schemaVersion: 1, profile: profile?.value, clinical: clinical?.value, consumption: consumption?.value, onboarding: onboarding.value } : null,
-    metadata: metadata?.value ?? null, periods, records, favorites: favorites.map(item => item.id), preferences: preferences?.value, achievements, notifications, achievementEvidence: evidence?.value,
+    metadata: metadata?.value ?? null, periods, records, favorites: favorites.map(item => item.id), preferences: preferences?.value, achievements, notifications, achievementEvidence: evidence?.value, tours: tours?.value ?? {},
   }
+}
+
+export async function saveGuidedTour(tour, status) {
+  let record = createTourRecord(tour, status)
+  const db = await openDatabase(), transaction = db.transaction('metadata', 'readwrite')
+  const done = completedTransaction(transaction), store = transaction.objectStore('metadata')
+  const request = store.get('guided-tours')
+  request.onsuccess = () => {
+    const previous = request.result?.value?.[tourKey(tour)]
+    // Replaying a finished tour must not make it eligible for automatic replay
+    // if the app is closed halfway through that manual session.
+    if (status === 'in-progress' && ['completed', 'skipped'].includes(previous?.status)) { record = previous; return }
+    try { store.put({ id: 'guided-tours', value: { ...request.result?.value, [tourKey(tour)]: record } }) }
+    catch { transaction.abort() }
+  }
+  await done
+  return record
 }
 
 export async function saveOnboardingData(snapshot, metadata, periods) {
   const db = await openDatabase()
-  const transaction = db.transaction(['profile', 'clinical', 'consumption', 'onboarding', 'metadata', 'referencePeriods'], 'readwrite')
+  const transaction = db.transaction(['profile', 'clinical', 'consumption', 'onboarding', 'metadata', 'referencePeriods', 'walletClaims', 'walletTransactions'], 'readwrite')
   const done = completedTransaction(transaction)
+  const rewards = [], previous = transaction.objectStore('onboarding').get('current')
+  previous.onsuccess = () => {
+    if (snapshot.onboarding?.completed === true && previous.result?.value?.completed !== true) rewardInTransaction(transaction, 'onboarding', 'reward:onboarding', entry => rewards.push(entry))
+  }
   for (const key of ['profile', 'clinical', 'consumption', 'onboarding']) transaction.objectStore(key).put({ id: 'current', value: snapshot[key] })
   transaction.objectStore('metadata').put({ id: 'current', value: metadata })
   // Los períodos existentes son inmutables; no se reescriben al guardar el perfil.
@@ -60,11 +83,12 @@ export async function saveOnboardingData(snapshot, metadata, periods) {
     request.onsuccess = () => { if (!request.result) store.add(period) }
   }
   await done
+  return rewards
 }
 
 export async function saveDailyRecord(record) {
   const db = await openDatabase()
-  const transaction = db.transaction(['dailyRecords', 'referencePeriods', 'metadata'], 'readwrite')
+  const transaction = db.transaction(['dailyRecords', 'referencePeriods', 'metadata', 'walletClaims', 'walletTransactions'], 'readwrite')
   const done = completedTransaction(transaction)
   const recordsStore = transaction.objectStore('dailyRecords')
   // Read and compare inside the write transaction: queued saves and other tabs
@@ -73,6 +97,7 @@ export async function saveDailyRecord(record) {
   const periodsRequest = transaction.objectStore('referencePeriods').getAll()
   const metadataRequest = transaction.objectStore('metadata').get('current')
   let increase = null
+  const rewards = []
   metadataRequest.onsuccess = () => {
     const records = recordsRequest.result
     const periods = periodsRequest.result
@@ -81,10 +106,11 @@ export async function saveDailyRecord(record) {
     const before = reductionStreak(records, periods, start, today).count
     const after = reductionStreak([...records.filter(item => item.date !== record.date), record], periods, start, today).count
     recordsStore.put(record)
+    if (isConfirmedRecord(record, start, today)) rewardInTransaction(transaction, 'first-consumption-log', 'reward:first-consumption-log', entry => rewards.push(entry))
     if (after > before) increase = { key: crypto.randomUUID(), count: after }
   }
   await done
-  return increase
+  return { increase, rewards }
 }
 
 export async function saveFavoriteTip(id, selected) {
@@ -191,5 +217,17 @@ export async function createInternalNotification({ eventKey, type, title, messag
   const transaction = db.transaction(['notifications', 'notificationEvents'], 'readwrite')
   const done = completedTransaction(transaction)
   addNotificationEvent(transaction, notification)
+  await done
+}
+
+// Only the profile store is touched; other user records remain intact.
+export async function saveTrustedContact(contact) {
+  const db = await openDatabase()
+  const transaction = db.transaction('profile', 'readwrite'), done = completedTransaction(transaction)
+  const store = transaction.objectStore('profile'), request = store.get('current')
+  request.onsuccess = () => {
+    try { store.put({ id: 'current', value: { ...request.result?.value, trustedContact: contact } }) }
+    catch { transaction.abort() }
+  }
   await done
 }
