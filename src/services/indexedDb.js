@@ -41,11 +41,11 @@ export async function loadLocalData() {
   const transaction = db.transaction(stores, 'readonly')
   const done = completedTransaction(transaction)
   const keys = ['profile', 'clinical', 'consumption', 'onboarding', 'metadata']
-  const values = await Promise.all([...keys.map(key => requestResult(transaction.objectStore(key).get('current'))), requestResult(transaction.objectStore('referencePeriods').getAll()), requestResult(transaction.objectStore('dailyRecords').getAll()), requestResult(transaction.objectStore('favoriteTips').getAll()), requestResult(transaction.objectStore('preferences').get('current')), requestResult(transaction.objectStore('achievements').getAll()), requestResult(transaction.objectStore('notifications').getAll()), requestResult(transaction.objectStore('metadata').get('achievementEvidence')), requestResult(transaction.objectStore('metadata').get('guided-tours')), done])
-  const [profile, clinical, consumption, onboarding, metadata, periods, records, favorites, preferences, achievements, notifications, evidence, tours] = values
+  const values = await Promise.all([...keys.map(key => requestResult(transaction.objectStore(key).get('current'))), requestResult(transaction.objectStore('referencePeriods').getAll()), requestResult(transaction.objectStore('dailyRecords').getAll()), requestResult(transaction.objectStore('favoriteTips').getAll()), requestResult(transaction.objectStore('preferences').get('current')), requestResult(transaction.objectStore('achievements').getAll()), requestResult(transaction.objectStore('notifications').getAll()), requestResult(transaction.objectStore('metadata').get('achievementEvidence')), requestResult(transaction.objectStore('metadata').get('guided-tours')), requestResult(transaction.objectStore('episodes').getAll()), done])
+  const [profile, clinical, consumption, onboarding, metadata, periods, records, favorites, preferences, achievements, notifications, evidence, tours, episodes] = values
   return {
     snapshot: onboarding ? { schemaVersion: 1, profile: profile?.value, clinical: clinical?.value, consumption: consumption?.value, onboarding: onboarding.value } : null,
-    metadata: metadata?.value ?? null, periods, records, favorites: favorites.map(item => item.id), preferences: preferences?.value, achievements, notifications, achievementEvidence: evidence?.value, tours: tours?.value ?? {},
+    metadata: metadata?.value ?? null, periods, records, episodes, favorites: favorites.map(item => item.id), preferences: preferences?.value, achievements, notifications, achievementEvidence: evidence?.value, tours: tours?.value ?? {},
   }
 }
 

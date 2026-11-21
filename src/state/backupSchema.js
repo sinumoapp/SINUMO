@@ -6,6 +6,7 @@ import { learningPath } from '../data/modules.js'
 import { numoCosmetics, cosmeticConflicts } from '../data/numoCosmetics.js'
 import { NUMONEDA_REWARDS } from '../data/numonedaEconomy.js'
 import { preferenceErrors } from './preferences.js'
+import { easyOnboardingFields } from './onboarding.js'
 
 export const BACKUP_STORES = ['profile','clinical','consumption','referencePeriods','dailyRecords','episodes','onboarding','metadata','favoriteTips','preferences','achievements','notifications','notificationEvents','walletTransactions','walletClaims','walletPurchases','walletInventory','educationProgress']
 export const BACKUP_METADATA = ['current','achievementEvidence','guided-tours']
@@ -34,7 +35,7 @@ function safeTree(value, depth = 0) {
 const recordKeys = ['date','total','mode','status','closed','confirmedAt','updatedAt','referenceId','time','trigger','triggerNote','emotionId','emotionScope','emotionObservations']
 function validateRecord(row, periods, episode = false) {
   keys(row, episode ? [...recordKeys,'id'] : recordKeys)
-  check(Boolean(parseDateOnly(row.date)) && integer(row.total) && row.total <= 10000 && ['confirmed','pending'].includes(row.status) && typeof row.closed === 'boolean')
+  check(Boolean(parseDateOnly(row.date)) && integer(row.total) && (!episode || row.total <= 10000) && ['confirmed','pending'].includes(row.status) && typeof row.closed === 'boolean')
   check(nullableTime(row.confirmedAt) && nullableTime(row.updatedAt))
   if (row.status === 'confirmed') check(row.closed && timestamp(row.confirmedAt))
   check(row.referenceId == null || periods.has(row.referenceId))
@@ -122,15 +123,16 @@ export function validateBackupPayload(payload) {
   }
   const onboarding = s.onboarding[0]?.value
   if (onboarding) {
-    keys(onboarding,['completed','completedAt','page','readinessView','skipped'])
+    keys(onboarding,['completed','completedAt','page','readinessView','skipped','easyStep'])
     check(typeof onboarding.completed === 'boolean' && nullableTime(onboarding.completedAt))
     if (onboarding.completed) check(timestamp(onboarding.completedAt) && profile && clinical && consumption)
     check(onboarding.page === undefined || ['dashboard','process','fagerstrom','richmond','readiness','consumption','personalization','welcome','trusted-contact'].includes(onboarding.page))
     check(onboarding.readinessView === undefined || ['situation','intention','attempt24h','result'].includes(onboarding.readinessView))
+    check(onboarding.easyStep === undefined || Number.isInteger(onboarding.easyStep) && Boolean(easyOnboardingFields[onboarding.easyStep]))
     if (onboarding.skipped) { keys(onboarding.skipped,['process','consumption']);for(const value of Object.values(onboarding.skipped))check(typeof value==='boolean') }
   }
   if (s.preferences.length) {
-    keys(s.preferences[0].value,['theme','darkStart','darkEnd','soundEnabled','volume','voiceId','autoTutorials'])
+    keys(s.preferences[0].value,['theme','darkStart','darkEnd','soundEnabled','volume','voiceId','autoTutorials','interfaceMode'])
     check(!preferenceErrors(s.preferences[0].value))
   }
   for (const row of s.metadata) {

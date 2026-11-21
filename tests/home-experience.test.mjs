@@ -38,12 +38,44 @@ test('emoción general opcional conserva datos antiguos y no cambia las fórmula
 })
 test('adaptador de calendario distingue ausencia, pendiente y cero confirmado sin perder emociones múltiples',()=>{
   const date='2026-11-06'
-  const absent=emotionCalendarDay([],date)
-  assert.equal(absent.hasDailyRecord,false);assert.equal(absent.total,null);assert.equal(absent.confirmedZero,false)
-  const record={date,total:0,status:'pending',closed:false,emotionId:'calm',emotionObservations:[{emotionId:'happy',time:'09:00'},{emotionId:'sad',time:'12:00'}]}
-  assert.equal(emotionCalendarDay([record],date).confirmedZero,false)
-  const day=emotionCalendarDay([{...record,status:'confirmed',closed:true}],date,[{id:'future-example',date,emotionId:'stressed',time:'15:00'}])
-  assert.equal(day.confirmedZero,true);assert.equal(day.total,0);assert.equal(day.emotions.length,4)
+  const range={start:'2026-11-05',today:'2026-11-07'}
+  const dayFor=(records, episodes=[])=>emotionCalendarDay(records,date,episodes,range)
+  const absent=dayFor([])
+  assert.equal(absent.status,'missing')
+  assert.equal(absent.hasDailyRecord,false)
+  assert.equal(absent.hasEpisodes,false)
+  assert.equal(absent.total,null)
+  assert.equal(absent.confirmedZero,false)
+  assert.deepEqual(absent.emotions,[])
+
+  const now=new Date(2026,10,6,18)
+  const values={date,total:'0',emotionId:'calm'}
+  const existing={emotionObservations:[{emotionId:'happy',time:'09:00'},{emotionId:'sad',time:'12:00'}]}
+  const metadata={trackingStartedOn:range.start}
+  const draft=prepareDailyRecord(values,existing,[],metadata,false,now)
+  const confirmed=prepareDailyRecord(values,existing,[],metadata,true,now)
+  for (const record of [draft,{...confirmed,confirmedAt:null}]) {
+    const pending=dayFor([record])
+    assert.equal(pending.status,'pending')
+    assert.equal(pending.total,null)
+    assert.equal(pending.confirmedZero,false)
+    assert.deepEqual(pending.emotions,[])
+  }
+  const zero=dayFor([confirmed])
+  assert.equal(zero.status,'confirmed')
+  assert.equal(zero.hasDailyRecord,true)
+  assert.equal(zero.confirmedZero,true)
+  assert.equal(zero.total,0)
+  assert.deepEqual(zero.emotions.map(e=>e.emotionId),['calm','happy','sad'])
+
+  const consumption=prepareDailyRecord({...values,total:'2'},existing,[],metadata,true,now)
+  const episode={id:'episode-1',date,total:1,mode:'episode',status:'confirmed',closed:true,confirmedAt:now.toISOString(),emotionId:'stressed',time:'15:00'}
+  const day=dayFor([consumption],[episode,{...episode,id:'incomplete',total:undefined,emotionId:'bored'}])
+  assert.equal(day.total,2)
+  assert.equal(day.confirmedZero,false)
+  assert.equal(day.hasEpisodes,true)
+  assert.deepEqual(day.episodes,[episode])
   assert.deepEqual(day.emotions.map(e=>e.emotionId),['calm','happy','sad','stressed'])
+  assert.deepEqual(day.emotions.at(-1),{emotionId:'stressed',scope:'episode',episodeId:episode.id,time:'15:00'})
   assert.equal(emotionCalendarDay([],'no-es-fecha'),null)
 })

@@ -1,6 +1,5 @@
-import { dailyConsumption, isConfirmedRecord } from './tracking.js'
+import { dailyConsumption, dailyRecordsByDate, dailyRecordStatus, isConfirmedRecord } from './tracking.js'
 import { parseDateOnly, serializeDateOnly } from '../utils/dateOnly.js'
-import { dailyRecordsByDate } from './progress.js'
 import { getEmotion } from '../data/emotions.js'
 
 // Read-only. A daily total already includes consumption episodes: never add
@@ -8,7 +7,8 @@ import { getEmotion } from '../data/emotions.js'
 export function emotionCalendarDay(records, date, episodes = [], { start = null, today = date } = {}) {
   if (!parseDateOnly(date)) return null
   const candidate = (records instanceof Map ? records : dailyRecordsByDate(records)).get(date)
-  const record = isConfirmedRecord(candidate, start, today) ? candidate : null
+  const status = dailyRecordStatus(candidate, start, today)
+  const record = status === 'confirmed' ? candidate : null
   const events = episodes.filter(item => item.date === date && isConfirmedRecord(item, start, today))
   const observations = [
     ...(record?.emotionId ? [{ emotionId: record.emotionId, scope: 'daily_general' }] : []),
@@ -18,7 +18,7 @@ export function emotionCalendarDay(records, date, episodes = [], { start = null,
   return {
     date, hasDailyRecord: Boolean(record), hasEpisodes: events.length > 0,
     total: record ? dailyConsumption(record) : null,
-    status: record ? 'confirmed' : candidate && date >= start && date <= today ? 'pending' : 'missing',
+    status,
     confirmedZero: Boolean(record && dailyConsumption(record) === 0),
     record, episodes: events,
     emotions: [...new Map(observations.map(item => [`${item.emotionId}:${item.scope}:${item.episodeId ?? ''}:${item.time ?? ''}`, item])).values()],

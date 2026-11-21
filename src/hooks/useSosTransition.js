@@ -28,7 +28,8 @@ export default function useSosTransition() {
     session.current = null
     const frame = requestAnimationFrame(() => {
       window.scrollTo({ top: previous.scroll, behavior: 'instant' })
-      document.querySelector('.home-nav-sos')?.focus({ preventScroll: true })
+      const opener = previous.opener?.isConnected ? previous.opener : document.querySelector('.home-nav-sos')
+      opener?.focus({ preventScroll: true })
     })
     return () => cancelAnimationFrame(frame)
   }, [state.phase])
@@ -37,7 +38,7 @@ export default function useSosTransition() {
     const origin = { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 }
     if (!controller.start(origin, window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return
     const id = `sinumo-sos:${Date.now()}`
-    session.current = { id, scroll: window.scrollY }
+    session.current = { id, scroll: window.scrollY, opener: event.currentTarget }
     history.pushState({ ...history.state, sinumoSos: id }, '')
   }
   const exit = () => {

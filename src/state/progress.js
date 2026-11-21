@@ -1,19 +1,5 @@
-import { dailyConsumption, isConfirmedRecord, integerAmount, cigarettesAvoided, estimatedSavings, trackingSummary } from './tracking.js'
+import { dailyConsumption, dailyRecordsByDate, dailyRecordStatus, isConfirmedRecord, integerAmount, cigarettesAvoided, estimatedSavings, trackingSummary } from './tracking.js'
 import { parseDateOnly, serializeDateOnly } from '../utils/dateOnly.js'
-
-// Read-only selector over the store's IndexedDB snapshot. Daily records are
-// replacement totals, never episodes to add together. Keep the latest version
-// if an imported snapshot contains duplicate dates (last occurrence on ties).
-export function dailyRecordsByDate(records = []) {
-  const byDate = new Map()
-  const timestamp = record => Date.parse(record.updatedAt ?? record.confirmedAt) || 0
-  for (const record of records) {
-    if (!parseDateOnly(record?.date)) continue
-    const previous = byDate.get(record.date)
-    if (!previous || timestamp(record) >= timestamp(previous)) byDate.set(record.date, record)
-  }
-  return byDate
-}
 
 export function getDailyProgress({ records = [], periods = [], metadata } = {}, today, days = 7) {
   const end = parseDateOnly(today)
@@ -26,12 +12,11 @@ export function getDailyProgress({ records = [], periods = [], metadata } = {}, 
     date.setDate(date.getDate() - (count - 1 - index))
     const key = serializeDateOnly(date)
     const record = byDate.get(key)
-    const eligible = record && parseDateOnly(start) && key >= start
-    const confirmed = isConfirmedRecord(record, start, today)
+    const status = dailyRecordStatus(record, start, today)
     return {
       date: key,
-      total: confirmed ? dailyConsumption(record) : null,
-      status: confirmed ? 'confirmed' : eligible ? 'pending' : 'missing',
+      total: status === 'confirmed' ? dailyConsumption(record) : null,
+      status,
     }
   })
   const initial = [...periods].filter(period => parseDateOnly(period.validFrom) && period.validFrom <= today)

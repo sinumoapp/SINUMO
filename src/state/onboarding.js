@@ -5,10 +5,12 @@ import { limitNickname, normalizeProfile } from '../utils/profile.js'
 import { getAvatar } from '../data/avatars.js'
 
 export const assessmentIds = ['fagerstrom', 'richmond', 'readiness']
+export const easyOnboardingFields = ['daily', 'startYear', 'price', 'packSize']
 
 export function createOnboardingState() {
   return {
     page: 'process',
+    easyStep: 0,
     answers: { fagerstrom: {}, richmond: {}, readiness: {} },
     results: { fagerstrom: null, richmond: null },
     completed: { fagerstrom: false, richmond: false, readiness: false },
@@ -140,6 +142,26 @@ export function onboardingReducer(state, action) {
     case 'completeOnboarding':
       if (state.page !== 'trusted-contact' || state.onboarding.completed || !action.completedAt || Number.isNaN(Date.parse(action.completedAt))) return state
       return { ...state, page: 'dashboard', profile: normalizeProfile(state.profile), onboarding: { completed: true, completedAt: action.completedAt } }
+    case 'backEasyOnboarding':
+      return state.onboarding.completed || state.easyStep === 0 || action.step !== state.easyStep ? state : { ...state, easyStep: state.easyStep - 1 }
+    case 'continueEasyOnboarding': {
+      if (state.onboarding.completed || action.step !== state.easyStep) return state
+      const field = easyOnboardingFields[state.easyStep]
+      const now = new Date(action.at)
+      if (!field || !Number.isFinite(now.getTime())) return state
+      const optionalPack = field === 'packSize' && !state.consumptionCompleted && action.value === ''
+      if (!optionalPack && (!wholeNumber(action.value, ['daily', 'startYear'].includes(field) ? 0 : 1) || Number(action.value) > 999999999999)) return state
+      const value = field === 'startYear' ? String(now.getFullYear() - Number(action.value)) : String(action.value)
+      if (field === 'startYear' && Number(value) < 1900) return state
+      const consumption = { ...state.consumption, [field]: value }
+      const knownPack = field === 'price' && state.consumptionCompleted && wholeNumber(consumption.packSize, 1)
+      if (field !== 'packSize' && !knownPack) return { ...state, consumption, easyStep: state.easyStep + 1 }
+      return {
+        ...state, consumption, consumptionCompleted: isConsumptionValid(consumption, now),
+        page: 'dashboard', profile: normalizeProfile(state.profile),
+        onboarding: { completed: true, completedAt: now.toISOString() },
+      }
+    }
     case 'skip': {
       if (['personalization', 'welcome', 'trusted-contact', 'dashboard'].includes(state.page)) return state
       const stage = state.page === 'consumption' ? 'consumption' : 'process'

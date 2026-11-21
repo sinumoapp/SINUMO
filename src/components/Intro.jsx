@@ -56,7 +56,7 @@ export default function Intro({ onComplete }) {
 
   return <main className="intro-shell">
     <div className="screen intro" role="button" tabIndex={0}
-      aria-label={stage === 'logo' ? 'Presentación de SINUMO. Avanzar a créditos' : 'Créditos de SINUMO. Avanzar al menú principal'}
+      aria-label={stage === 'logo' ? 'Presentación de SINUMO. Avanzar a créditos' : 'Créditos de SINUMO. Avanzar a la selección de modalidad'}
       onClick={(event) => { if (event.detail <= 1) advance() }} onKeyDown={handleKeyDown}>
     <div key={stage} className={`intro-content ${leaving ? 'is-leaving' : ''}`}>
       {stage === 'logo' ? <h1 className="intro-logo"><Logo /></h1> : <Credits />}

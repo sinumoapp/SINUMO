@@ -1,0 +1,16 @@
+.initial-mode, .initial-easy { display: grid; align-items: center; }
+.initial-mode .easy-shell, .initial-easy .easy-shell { padding-block: clamp(1rem, 5vh, 3rem); }
+.initial-mode h1 { margin-bottom: .5rem; }
+.initial-mode-options { margin-block: 1.5rem; }
+.initial-mode-options button { min-height: 7rem; }
+.initial-mode-options button:nth-child(2) { background: color-mix(in srgb, var(--surface) 88%, #26c9bc); }
+.initial-mode-options strong, .initial-mode-options small { display: block; }
+.initial-mode-options small { font-size: 1rem; font-weight: 500; margin-top: .25rem; }
+.initial-easy-nav { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 2rem; }
+.initial-easy-nav button { flex: 1 1 11rem; width: auto; }
+.initial-easy form { display: grid; gap: 1rem; }
+.initial-easy-counter { margin-bottom: .5rem; }
+.initial-easy-counter :is(output, input) { grid-column: 1 / -1; grid-row: 1; }
+.initial-easy-counter output { padding: .5rem; font-size: clamp(2.5rem, 8vw, 4rem); font-weight: 850; text-align: center; }
+.initial-easy-counter button { min-height: 4rem; }
+.onboarding-mode-link { justify-self: start; min-height: 44px; }

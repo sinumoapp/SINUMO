@@ -13,7 +13,7 @@ import { previousReadinessView } from '../state/readiness'
 import '../styles/onboarding.css'
 import '../styles/personalization.css'
 
-export default function Onboarding({ state, dispatch, onMenu, storage }) {
+export default function Onboarding({ state, dispatch, onMenu, onMode, storage }) {
   const { page } = state
   const { phase, busy, navigate, duration, isBusy } = usePageTransition()
   const change = (action) => {
@@ -25,7 +25,7 @@ export default function Onboarding({ state, dispatch, onMenu, storage }) {
     if (next.page !== page || internal) navigate(() => dispatch(action), internal || profileTransition ? 200 : undefined, page === 'readiness' || profileTransition ? 200 : 0)
     else dispatch(action)
   }
-  const menu = () => navigate(onMenu)
+  const menu = () => navigate(onMode ?? onMenu)
   const back = () => {
     if (page === 'readiness') {
       const previous = previousReadinessView(state.readinessView, state.answers.readiness)
@@ -34,7 +34,7 @@ export default function Onboarding({ state, dispatch, onMenu, storage }) {
     else change({ type: 'navigate', page: page === 'trusted-contact' ? 'welcome' : page === 'welcome' ? 'personalization' : page === 'personalization' ? 'consumption' : 'process' })
   }
   if (page === 'dashboard') return <ProvisionalDashboard profile={state.profile} consumption={state.consumption} storage={storage} phase={phase} busy={busy} duration={duration} />
-  return <OnboardingLayout page={page} phase={phase} busy={busy} duration={duration} focusKey={page === 'readiness' ? state.readinessView : page} onBack={back} onSkip={() => change({ type: 'skip' })}>
+  return <OnboardingLayout page={page} phase={phase} busy={busy} duration={duration} focusKey={page === 'readiness' ? state.readinessView : page} onBack={back} onMode={onMode && menu} onSkip={() => change({ type: 'skip' })}>
     {page === 'process' && <ProcessPage state={state} dispatch={change} />}
     {(page === 'fagerstrom' || page === 'richmond') && <InstrumentPage id={page} answers={state.answers[page]} dispatch={change} />}
     {page === 'readiness' && <ReadinessPage answers={state.answers.readiness} view={state.readinessView} consumption={state.consumption} fagerstrom={state.answers.fagerstrom} evaluatedAt={state.readinessEvaluatedAt} dispatch={change} />}

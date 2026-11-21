@@ -25,6 +25,6 @@ export function createOnboardingSnapshot(state) {
     },
     consumption: { values: state.consumption, completed: state.consumptionCompleted },
     profile: state.profile,
-    onboarding: { ...state.onboarding, page: state.page, readinessView: state.readinessView, skipped: state.skipped },
+    onboarding: { ...state.onboarding, page: state.page, readinessView: state.readinessView, skipped: state.skipped, easyStep: state.easyStep },
   })
 }

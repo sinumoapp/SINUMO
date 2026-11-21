@@ -12,7 +12,7 @@ const modes = [
 ]
 const BackupSettings = lazy(() => import('../backup/BackupSettings'))
 
-export default function SettingsPage({ preferences = defaultPreferences, onSave, onBack, contact, onSaveContact, runBackup }) {
+export default function SettingsPage({ preferences = defaultPreferences, onSave, onBack, contact, onSaveContact, runBackup, onEasy, modeBusy = false }) {
   const [draft, setDraft] = useState(preferences)
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState('')
@@ -31,6 +31,7 @@ export default function SettingsPage({ preferences = defaultPreferences, onSave,
   return <section className="settings-page">
     <button type="button" className="settings-back" onClick={onBack}>← Atrás</button>
     <header><h1 tabIndex={-1}>CONFIGURACIÓN</h1><p>Adapta tu espacio SINUMO.</p></header>
+    <section className="home-card settings-easy"><h2>SINUMO Fácil</h2><p>Cuatro accesos, botones grandes e instrucciones breves. Tus datos son los mismos.</p><button type="button" className="button button--primary" disabled={!onEasy||modeBusy||saving} onClick={onEasy}>Activar SINUMO Fácil</button></section>
     <TrustedContact contact={contact} onSave={onSaveContact}/>
     <Suspense fallback={<p role="status">Cargando respaldo y recuperación…</p>}><BackupSettings runBackup={runBackup}/></Suspense>
     <form className="settings-form" onSubmit={save}>

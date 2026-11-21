@@ -5,7 +5,7 @@ import { tourKey } from '../state/guidedTours'
 import { normalizeTrustedContact } from '../utils/trustedContact'
 import { saveTrustedContact } from '../services/indexedDb'
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
-import { createOnboardingState, onboardingReducer } from '../state/onboarding'
+import { createOnboardingState, easyOnboardingFields, onboardingReducer } from '../state/onboarding'
 import { createOnboardingSnapshot } from '../services/onboardingPersistence'
 import { clearSinumoTestData, loadLocalData, saveDailyRecord, saveOnboardingData, saveFavoriteTip, savePreferences, unlockAchievement, markNotificationRead, clearNotifications, saveTipOpenedEvidence } from '../services/indexedDb'
 import { evaluateAchievements } from '../state/achievements'
@@ -34,6 +34,7 @@ export function restoreOnboarding(snapshot) {
     consumption: { ...initial.consumption, ...snapshot.consumption?.values }, consumptionCompleted: snapshot.consumption?.completed === true,
     profile: normalizeProfile(snapshot.profile), onboarding: { completed, completedAt: completed ? progress.completedAt : null },
     skipped: { ...initial.skipped, ...progress.skipped }, page: completed ? 'dashboard' : pages.includes(progress.page) ? progress.page : 'process',
+    easyStep: Number.isInteger(progress.easyStep) && easyOnboardingFields[progress.easyStep] ? progress.easyStep : initial.easyStep,
   }
 }
 
@@ -104,10 +105,10 @@ export default function useSinumoStore(onReady) {
       const restored = restoreOnboarding(loaded.snapshot)
       const info = loaded.metadata ?? { profileCreatedAt: new Date().toISOString(), trackingStartedOn: null }
       metadata.current = info; periods.current = loaded.periods
-      setData({ metadata: info, periods: loaded.periods, records: loaded.records, favorites: loaded.favorites, preferences: normalizePreferences(loaded.preferences), achievements: loaded.achievements, notifications: loaded.notifications, tours: loaded.tours, wallet })
+      setData({ metadata: info, periods: loaded.periods, records: loaded.records, episodes: loaded.episodes, favorites: loaded.favorites, preferences: normalizePreferences(loaded.preferences), achievements: loaded.achievements, notifications: loaded.notifications, tours: loaded.tours, wallet })
       if (recovered.length) setCoinQueue(previous => [...previous, ...recovered])
       dispatch({ type: 'restoreLocalState', value: restored })
-      setReady(true); setLoadError(''); onReady(restored)
+      setReady(true); setLoadError(''); onReady(restored, loaded.preferences)
     }).catch(error => { if (active) setLoadError(error.message || 'No se pudieron leer tus datos locales.') })
     return () => { active = false }
   }, [loadAttempt, onReady])
@@ -121,7 +122,12 @@ export default function useSinumoStore(onReady) {
       if (state.onboarding.completed && !info.trackingStartedOn) {
         const start = serializeDateOnly(new Date(state.onboarding.completedAt))
         info = { ...info, trackingStartedOn: start }
-        if (!references.length) references = [createReferencePeriod(state.consumption, start)]
+        if (!references.length) {
+          const baseline = !state.consumptionCompleted && (state.easyStep > 0 || state.skipped.consumption)
+            ? { ...state.consumption, packSize: '' }
+            : state.consumption
+          references = [createReferencePeriod(baseline, start)]
+        }
       }
       const rewards = await saveOnboardingData(snapshot, info, references)
       if (state.onboarding.completed) {

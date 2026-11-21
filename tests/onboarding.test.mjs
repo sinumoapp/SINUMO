@@ -5,10 +5,56 @@ import {
   isInstrumentReady, canContinueProcess, consumptionErrors,
   isConsumptionValid, localDateString,
 } from '../src/state/onboarding.js'
+import { createOnboardingSnapshot } from '../src/services/onboardingPersistence.js'
+import { createReferencePeriod, estimatedSavings } from '../src/state/tracking.js'
+import { validateBackupPayload } from '../src/state/backupSchema.js'
+import { backupFixture } from './backup-fixture.mjs'
 
 const now = new Date(2026, 10, 4, 12)
 const validConsumption = { daily: '0', price: '4500', packSize: '20', startYear: '2000', stopped: 'yes', quitDate: '' }
 const answer = (state, field, value) => onboardingReducer(state, { type: 'answer', id: 'readiness', field, value })
+const easyAnswer = (state, step, value) => onboardingReducer(state, { type: 'continueEasyOnboarding', step, value, at: now.toISOString() })
+
+test('el onboarding Fácil guarda las tres respuestas sin simular evaluaciones ni unidades por cajetilla', () => {
+  const initial = createOnboardingState()
+  const daily = easyAnswer(initial, 0, 8)
+  assert.equal(easyAnswer(daily, 0, 9), daily)
+  assert.equal(easyAnswer(daily, 1, 999), daily)
+  const years = easyAnswer(daily, 1, 5)
+  assert.equal(easyAnswer(years, 2, 0), years)
+  const price = easyAnswer(years, 2, 4500)
+  assert.equal(price.onboarding.completed, false)
+  const partial = createOnboardingSnapshot(price)
+  const backup = backupFixture()
+  backup.stores.onboarding[0].value = partial.onboarding
+  backup.stores.consumption[0].value = partial.consumption
+  backup.stores.preferences[0].value.interfaceMode = 'easy'
+  const restored = validateBackupPayload(backup).stores
+  assert.equal(restored.onboarding[0].value.easyStep, 3)
+  assert.equal(restored.preferences[0].value.interfaceMode, 'easy')
+  assert.deepEqual(onboardingReducer(price, { type: 'backEasyOnboarding', step: 3 }).consumption, price.consumption)
+
+  const completed = easyAnswer(price, 3, '')
+  assert.equal(completed.page, 'dashboard')
+  assert.equal(completed.onboarding.completedAt, now.toISOString())
+  assert.deepEqual(completed.consumption, { ...initial.consumption, daily: '8', startYear: '2021', price: '4500', packSize: '' })
+  assert.deepEqual(createOnboardingSnapshot(completed).clinical, createOnboardingSnapshot(initial).clinical)
+  const baseline = createReferencePeriod(completed.consumption, '2026-11-04')
+  assert.equal(baseline.packSize, null)
+  assert.equal(estimatedSavings(4, baseline.price, baseline.packSize), null)
+  assert.equal(easyAnswer(completed, 3, 20), completed)
+})
+
+test('Fácil conserva la página normal, el perfil y las unidades previamente confirmadas', () => {
+  const normal = { ...createOnboardingState(), page: 'welcome', consumption: { ...validConsumption, packSize: '10' }, consumptionCompleted: true }
+  const easy = easyAnswer(easyAnswer(normal, 0, 6), 1, 3)
+  assert.equal(easy.page, 'welcome')
+  const completed = easyAnswer(easy, 2, 4000)
+  assert.equal(completed.onboarding.completed, true)
+  assert.deepEqual(completed.profile, normal.profile)
+  assert.equal(completed.consumption.packSize, '10')
+  assert.equal(completed.consumptionCompleted, true)
+})
 
 test('los instrumentos incompletos no pueden completarse ni desbloquear la etapa', () => {
   const state = createOnboardingState()
